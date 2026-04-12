@@ -21,10 +21,10 @@ const TERRAIN_TYPES = {
 
 function randomTerrain() {
     const rand = Math.random();
-    if (rand < 0.30) return 'PLAINS';
-    if (rand < 0.48) return 'FOREST';
-    if (rand < 0.60) return 'MOUNTAIN';
-    if (rand < 0.80) return 'WATER';
+    if (rand < 0.55) return 'PLAINS';
+    if (rand < 0.70) return 'FOREST';
+    if (rand < 0.80) return 'MOUNTAIN';
+    if (rand < 0.90) return 'WATER';
     return 'DESERT';
 }
 
@@ -36,7 +36,6 @@ for (let row = 0; row < GRID_ROWS; row++) {
     }
 }
 
-// Đảm bảo ô spawn của P1 và P2 là đồng bằng
 mapData[0][0] = 'PLAINS';
 mapData[GRID_ROWS - 1][GRID_COLS - 1] = 'PLAINS';
 
@@ -44,8 +43,8 @@ mapData[GRID_ROWS - 1][GRID_COLS - 1] = 'PLAINS';
 // UNIT DATA
 // =====================
 const units = [
-    { id: 1, player: 1, row: 0, col: 0, hp: 10, maxHp: 10, moveRange: 2, moved: false },
-    { id: 2, player: 2, row: GRID_ROWS - 1, col: GRID_COLS - 1, hp: 10, maxHp: 10, moveRange: 2, moved: false },
+    { id: 1, player: 1, row: 0, col: 0, hp: 10, maxHp: 10, attack: 3, moveRange: 2, moved: false, attacked: false },
+    { id: 2, player: 2, row: GRID_ROWS - 1, col: GRID_COLS - 1, hp: 10, maxHp: 10, attack: 3, moveRange: 2, moved: false, attacked: false },
 ];
 
 // =====================
@@ -55,6 +54,10 @@ let currentPlayer = 1;
 let selectedUnit = null;
 let selectedHex = null;
 let reachableHexes = [];
+let attackableUnits = [];
+let gameOver = false;
+let winner = null;
+let aiThinking = false;
 
 // =====================
 // TÍNH TỌA ĐỘ HEX
@@ -82,7 +85,6 @@ function getNeighbors(row, col) {
     const dirs = isOdd
         ? [[-1,0],[-1,1],[0,1],[1,1],[1,0],[0,-1]]
         : [[-1,-1],[-1,0],[0,1],[1,0],[1,-1],[0,-1]];
-
     for (const [dr, dc] of dirs) {
         const nr = row + dr;
         const nc = col + dc;
@@ -94,7 +96,23 @@ function getNeighbors(row, col) {
 }
 
 // =====================
-// TÍNH CÁC Ô ĐI ĐƯỢC (BFS)
+// TÍNH KHOẢNG CÁCH
+// =====================
+function hexDistance(r1, c1, r2, c2) {
+    // Chuyển sang cube coordinates để tính khoảng cách hex
+    const tocube = (r, c) => {
+        const x = c - (r - (r & 1)) / 2;
+        const z = r;
+        const y = -x - z;
+        return { x, y, z };
+    };
+    const a = tocube(r1, c1);
+    const b = tocube(r2, c2);
+    return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.z - b.z));
+}
+
+// =====================
+// TÍNH CÁC Ô ĐI ĐƯỢC
 // =====================
 function getReachableHexes(unit) {
     const reachable = [];
@@ -111,7 +129,6 @@ function getReachableHexes(unit) {
             const key = `${neighbor.row},${neighbor.col}`;
             const terrain = mapData[neighbor.row][neighbor.col];
             const hasUnit = units.some(u => u.row === neighbor.row && u.col === neighbor.col);
-
             if (!visited.has(key) && TERRAIN_TYPES[terrain].walkable && !hasUnit) {
                 visited.add(key);
                 queue.push({ row: neighbor.row, col: neighbor.col, steps: steps + 1 });
@@ -122,9 +139,106 @@ function getReachableHexes(unit) {
 }
 
 // =====================
+// TÍNH UNIT CÓ THỂ TẤN CÔNG
+// =====================
+function getAttackableUnits(unit) {
+    const neighbors = getNeighbors(unit.row, unit.col);
+    return units.filter(u =>
+        u.player !== unit.player &&
+        neighbors.some(n => n.row === u.row && n.col === u.col)
+    );
+}
+
+// =====================
+// XỬ LÝ TẤN CÔNG
+// =====================
+function performAttack(attacker, defender) {
+    defender.hp -= attacker.attack;
+    attacker.attacked = true;
+    attacker.moved = true;
+
+    if (defender.hp <= 0) {
+        const idx = units.indexOf(defender);
+        units.splice(idx, 1);
+        gameOver = true;
+        winner = attacker.player;
+    }
+
+    selectedUnit = null;
+    selectedHex = null;
+    reachableHexes = [];
+    attackableUnits = [];
+}
+
+// =====================
+// AI LOGIC
+// =====================
+function doAITurn() {
+    if (gameOver) return;
+    aiThinking = true;
+
+    const aiUnit = units.find(u => u.player === 2);
+    if (!aiUnit) return;
+
+    const playerUnit = units.find(u => u.player === 1);
+    if (!playerUnit) return;
+
+    setTimeout(() => {
+        // Bước 1: Thử tấn công trước nếu đang kề cạnh
+        const attackable = getAttackableUnits(aiUnit);
+        if (attackable.length > 0) {
+            performAttack(aiUnit, attackable[0]);
+            if (!gameOver) endAITurn();
+            return;
+        }
+
+        // Bước 2: Di chuyển về phía player 1
+        const reachable = getReachableHexes(aiUnit);
+        if (reachable.length > 0) {
+            // Chọn ô gần player 1 nhất
+            let bestHex = null;
+            let bestDist = Infinity;
+            for (const hex of reachable) {
+                const dist = hexDistance(hex.row, hex.col, playerUnit.row, playerUnit.col);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestHex = hex;
+                }
+            }
+
+            if (bestHex) {
+                aiUnit.row = bestHex.row;
+                aiUnit.col = bestHex.col;
+                aiUnit.moved = true;
+            }
+
+            // Bước 3: Sau khi di chuyển, thử tấn công lại
+            const attackable2 = getAttackableUnits(aiUnit);
+            if (attackable2.length > 0) {
+                performAttack(aiUnit, attackable2[0]);
+                if (!gameOver) endAITurn();
+                return;
+            }
+        }
+
+        endAITurn();
+    }, 800); // Delay 0.8 giây cho cảm giác AI đang "suy nghĩ"
+}
+
+function endAITurn() {
+    aiThinking = false;
+    currentPlayer = 1;
+    units.forEach(u => { u.moved = false; u.attacked = false; });
+    selectedUnit = null;
+    selectedHex = null;
+    reachableHexes = [];
+    attackableUnits = [];
+}
+
+// =====================
 // VẼ 1 Ô HEX
 // =====================
-function drawHex(x, y, color, isSelected, isReachable) {
+function drawHex(x, y, color, isSelected, isReachable, isAttackable) {
     ctx.beginPath();
     for (let i = 0; i < 6; i++) {
         const angle = (Math.PI / 3) * i - Math.PI / 6;
@@ -142,6 +256,12 @@ function drawHex(x, y, color, isSelected, isReachable) {
         ctx.lineWidth = 3;
         ctx.stroke();
         ctx.fillStyle = 'rgba(255,220,0,0.25)';
+        ctx.fill();
+    } else if (isAttackable) {
+        ctx.strokeStyle = '#ff4444';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,68,68,0.25)';
         ctx.fill();
     } else if (isReachable) {
         ctx.strokeStyle = '#00ff88';
@@ -178,7 +298,6 @@ function drawUnit(unit) {
     ctx.textBaseline = 'middle';
     ctx.fillText(`P${unit.player}`, x, y);
 
-    // Thanh HP
     const barW = HEX_SIZE * 0.9;
     const barH = 5;
     const barX = x - barW / 2;
@@ -200,7 +319,8 @@ function drawMap() {
             const color = TERRAIN_TYPES[mapData[row][col]].color;
             const isSelected = selectedHex && selectedHex.row === row && selectedHex.col === col;
             const isReachable = reachableHexes.some(h => h.row === row && h.col === col);
-            drawHex(x, y, color, isSelected, isReachable);
+            const isAttackable = attackableUnits.some(u => u.row === row && u.col === col);
+            drawHex(x, y, color, isSelected, isReachable, isAttackable);
         }
     }
 }
@@ -209,19 +329,23 @@ function drawMap() {
 // VẼ THÔNG TIN
 // =====================
 function drawInfo() {
-    // Panel lượt chơi góc trên phải
     ctx.fillStyle = 'rgba(0,0,0,0.6)';
     ctx.beginPath();
-    ctx.roundRect(canvas.width - 160, 10, 150, 44, 8);
+    ctx.roundRect(canvas.width - 180, 10, 170, 44, 8);
     ctx.fill();
 
-    ctx.fillStyle = currentPlayer === 1 ? '#e74c3c' : '#3498db';
     ctx.font = 'bold 15px Arial';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`Lượt: Player ${currentPlayer}`, canvas.width - 85, 32);
 
-    // Panel thông tin ô được chọn
+    if (aiThinking) {
+        ctx.fillStyle = '#f39c12';
+        ctx.fillText('AI đang suy nghĩ...', canvas.width - 95, 32);
+    } else {
+        ctx.fillStyle = currentPlayer === 1 ? '#e74c3c' : '#3498db';
+        ctx.fillText(`Lượt: Player ${currentPlayer}`, canvas.width - 95, 32);
+    }
+
     if (!selectedHex) return;
 
     const terrain = TERRAIN_TYPES[mapData[selectedHex.row][selectedHex.col]];
@@ -264,7 +388,7 @@ function drawEndTurnButton() {
     const btnX = canvas.width - btnW - 10;
     const btnY = canvas.height - btnH - 10;
 
-    ctx.fillStyle = 'rgba(46,204,113,0.85)';
+    ctx.fillStyle = aiThinking ? 'rgba(100,100,100,0.6)' : 'rgba(46,204,113,0.85)';
     ctx.beginPath();
     ctx.roundRect(btnX, btnY, btnW, btnH, 8);
     ctx.fill();
@@ -274,6 +398,33 @@ function drawEndTurnButton() {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('Kết thúc lượt', btnX + btnW / 2, btnY + btnH / 2);
+}
+
+// =====================
+// VẼ GAME OVER
+// =====================
+function drawGameOver() {
+    ctx.fillStyle = 'rgba(0,0,0,0.75)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const isPlayerWin = winner === 1;
+    ctx.fillStyle = isPlayerWin ? '#e74c3c' : '#3498db';
+    ctx.font = 'bold 48px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(
+        isPlayerWin ? 'Bạn thắng! 🎉' : 'AI thắng! 🤖',
+        canvas.width / 2, canvas.height / 2 - 30
+    );
+
+    ctx.fillStyle = '#2ecc71';
+    ctx.beginPath();
+    ctx.roundRect(canvas.width / 2 - 80, canvas.height / 2 + 30, 160, 44, 8);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 16px Arial';
+    ctx.fillText('Chơi lại', canvas.width / 2, canvas.height / 2 + 52);
 }
 
 // =====================
@@ -298,17 +449,30 @@ canvas.addEventListener('click', (e) => {
     const mouseX = e.clientX - rect.left;
     const mouseY = e.clientY - rect.top;
 
-    // Kiểm tra click nút kết thúc lượt
+    if (gameOver) {
+        const btnX = canvas.width / 2 - 80;
+        const btnY = canvas.height / 2 + 30;
+        if (mouseX >= btnX && mouseX <= btnX + 160 && mouseY >= btnY && mouseY <= btnY + 44) {
+            location.reload();
+        }
+        return;
+    }
+
+    // Chặn click khi AI đang đi
+    if (aiThinking || currentPlayer === 2) return;
+
+    // Nút kết thúc lượt
     const btnW = 140, btnH = 38;
     const btnX = canvas.width - btnW - 10;
     const btnY = canvas.height - btnH - 10;
     if (mouseX >= btnX && mouseX <= btnX + btnW && mouseY >= btnY && mouseY <= btnY + btnH) {
-        // Đổi lượt
-        currentPlayer = currentPlayer === 1 ? 2 : 1;
-        units.forEach(u => u.moved = false);
+        currentPlayer = 2;
+        units.forEach(u => { u.moved = false; u.attacked = false; });
         selectedUnit = null;
         selectedHex = null;
         reachableHexes = [];
+        attackableUnits = [];
+        doAITurn();
         return;
     }
 
@@ -317,29 +481,38 @@ canvas.addEventListener('click', (e) => {
 
     const clickedUnit = units.find(u => u.row === clicked.row && u.col === clicked.col);
 
-    // Nếu đang có unit được chọn và click vào ô di chuyển được
-    if (selectedUnit && reachableHexes.some(h => h.row === clicked.row && h.col === clicked.col)) {
-        selectedUnit.row = clicked.row;
-        selectedUnit.col = clicked.col;
-        selectedUnit.moved = true;
-        selectedHex = clicked;
-        selectedUnit = null;
-        reachableHexes = [];
-        return;
+    if (selectedUnit && !selectedUnit.attacked) {
+        const target = attackableUnits.find(u => u.row === clicked.row && u.col === clicked.col);
+        if (target) {
+            performAttack(selectedUnit, target);
+            return;
+        }
     }
 
-    // Nếu click vào unit của mình và chưa di chuyển
+    if (selectedUnit && !selectedUnit.moved) {
+        if (reachableHexes.some(h => h.row === clicked.row && h.col === clicked.col)) {
+            selectedUnit.row = clicked.row;
+            selectedUnit.col = clicked.col;
+            selectedUnit.moved = true;
+            selectedHex = clicked;
+            attackableUnits = getAttackableUnits(selectedUnit);
+            reachableHexes = [];
+            return;
+        }
+    }
+
     if (clickedUnit && clickedUnit.player === currentPlayer && !clickedUnit.moved) {
         selectedUnit = clickedUnit;
         selectedHex = clicked;
         reachableHexes = getReachableHexes(clickedUnit);
+        attackableUnits = getAttackableUnits(clickedUnit);
         return;
     }
 
-    // Click vào ô khác
     selectedUnit = null;
     selectedHex = clicked;
     reachableHexes = [];
+    attackableUnits = [];
 });
 
 // =====================
@@ -350,7 +523,8 @@ function gameLoop() {
     drawMap();
     units.forEach(drawUnit);
     drawInfo();
-    drawEndTurnButton();
+    if (!gameOver) drawEndTurnButton();
+    if (gameOver) drawGameOver();
     requestAnimationFrame(gameLoop);
 }
 
