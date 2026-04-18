@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turn2Havion - Bảng xếp hạng</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: #1a1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        h1 {
+            color: #ffffff;
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #aaaaaa;
+            text-align: center;
+            margin-bottom: 32px;
+            font-size: 14px;
+        }
+
+        .table-wrapper {
+            background: #16213e;
+            border-radius: 12px;
+            border: 1px solid #4a4a8a;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #4a4a8a;
+        }
+
+        th {
+            padding: 14px 20px;
+            color: #ffffff;
+            font-size: 13px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        td {
+            padding: 14px 20px;
+            color: #ffffff;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        tr:last-child td { border-bottom: none; }
+
+        tr:hover td { background: rgba(255,255,255,0.03); }
+
+        .rank-1 td:first-child { color: #f1c40f; font-size: 18px; }
+        .rank-2 td:first-child { color: #bdc3c7; font-size: 16px; }
+        .rank-3 td:first-child { color: #cd7f32; font-size: 16px; }
+
+        .score { color: #2ecc71; font-weight: bold; }
+        .wins { color: #3498db; }
+        .losses { color: #e74c3c; }
+
+        .back-btn {
+            display: block;
+            text-align: center;
+            margin-top: 24px;
+            padding: 12px;
+            background: #4a4a8a;
+            color: #ffffff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.2s;
+            border: none;
+            width: 100%;
+        }
+
+        .back-btn:hover { background: #6a6aaa; }
+
+        .loading {
+            text-align: center;
+            color: #aaaaaa;
+            padding: 40px;
+            font-size: 14px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #aaaaaa;
+            padding: 40px;
+            font-size: 14px;
+        }
+
+        .my-row td { background: rgba(74, 74, 138, 0.3); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏆 Bảng xếp hạng</h1>
+        <p class="subtitle">Top 10 người chơi xuất sắc nhất</p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Người chơi</th>
+                        <th>Điểm</th>
+                        <th>Thắng</th>
+                        <th>Thua</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                    <tr><td colspan="5" class="loading">Đang tải...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <button class="back-btn" onclick="window.location.href='menu.html'">
+            ← Quay lại Menu
+        </button>
+    </div>
+
+    <script>
+        const player = JSON.parse(localStorage.getItem('player'));
+        if (!player) window.location.href = 'login.html';
+
+        async function loadLeaderboard() {
+            try {
+                const res = await fetch('http://localhost:3000/api/leaderboard');
+                const data = await res.json();
+                const tbody = document.getElementById('leaderboardBody');
+
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="empty">Chưa có dữ liệu xếp hạng</td></tr>';
+                    return;
+                }
+
+                const medals = ['🥇', '🥈', '🥉'];
+
+                tbody.innerHTML = data.map((row, index) => {
+                    const rankClass = index < 3 ? `rank-${index + 1}` : '';
+                    const isMe = player && row.username === player.username ? 'my-row' : '';
+                    const rankDisplay = index < 3 ? medals[index] : index + 1;
+
+                    return `
+                        <tr class="${rankClass} ${isMe}">
+                            <td>${rankDisplay}</td>
+                            <td>${row.username} ${isMe ? '👈 (bạn)' : ''}</td>
+                            <td class="score">${row.score}</td>
+                            <td class="wins">${row.wins}</td>
+                            <td class="losses">${row.losses}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                document.getElementById('leaderboardBody').innerHTML =
+                    '<tr><td colspan="5" class="empty">Không thể tải dữ liệu!</td></tr>';
+            }
+        }
+
+        loadLeaderboard();
+    </script>
+</body>
+</html>
