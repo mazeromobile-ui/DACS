@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turn2Havion - Chọn Bộ Tộc</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: #1a1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            text-align: center;
+        }
+
+        h1 { color: #ffffff; font-size: 32px; margin-bottom: 8px; }
+        .subtitle { color: #aaaaaa; font-size: 14px; margin-bottom: 40px; }
+
+        .factions {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+        }
+
+        .faction-card {
+            width: 380px;
+            background: #16213e;
+            border: 2px solid #4a4a8a;
+            border-radius: 16px;
+            padding: 28px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .faction-card:hover {
+            transform: translateY(-4px);
+            border-color: #7a7acf;
+        }
+
+        .faction-card.selected {
+            border-color: #f1c40f;
+            background: #1e2d5e;
+            box-shadow: 0 0 20px rgba(241,196,15,0.3);
+        }
+
+        .faction-card.royal { border-color: #e74c3c; }
+        .faction-card.royal:hover { border-color: #ff6b6b; }
+        .faction-card.royal.selected { border-color: #f1c40f; }
+
+        .faction-card.nature { border-color: #2ecc71; }
+        .faction-card.nature:hover { border-color: #55efc4; }
+        .faction-card.nature.selected { border-color: #f1c40f; }
+
+        .faction-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .faction-icon { font-size: 48px; }
+
+        .faction-name {
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .faction-desc {
+            color: #aaaaaa;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .faction-ability {
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        .faction-ability-title {
+            color: #f1c40f;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .faction-ability-desc {
+            color: #cccccc;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .pros-cons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .pros, .cons {
+            flex: 1;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .pros-title { color: #2ecc71; font-size: 12px; font-weight: bold; margin-bottom: 4px; }
+        .cons-title { color: #e74c3c; font-size: 12px; font-weight: bold; margin-bottom: 4px; }
+        .pros-text, .cons-text { color: #aaaaaa; font-size: 11px; line-height: 1.5; }
+
+        .units-section { margin-top: 16px; }
+        .units-title { color: #ffffff; font-size: 13px; font-weight: bold; margin-bottom: 8px; }
+        .units-list { display: flex; flex-wrap: wrap; gap: 6px; }
+
+        .unit-tag {
+            background: rgba(255,255,255,0.08);
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 11px;
+            color: #cccccc;
+        }
+
+        .selected-indicator {
+            display: none;
+            color: #f1c40f;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .faction-card.selected .selected-indicator { display: block; }
+
+        .confirm-btn {
+            padding: 14px 48px;
+            background: #4a4a8a;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .confirm-btn.active {
+            opacity: 1;
+            pointer-events: all;
+            background: #f1c40f;
+            color: #1a1a2e;
+        }
+
+        .confirm-btn.active:hover { background: #f39c12; }
+
+        .back-btn {
+            display: block;
+            margin-top: 16px;
+            color: #aaaaaa;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .back-btn:hover { color: #ffffff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚔️ Chọn Bộ Tộc</h1>
+        <p class="subtitle">Mỗi bộ tộc có phong cách chiến đấu riêng biệt</p>
+
+        <div class="factions">
+            <!-- Tộc Hoàng Gia -->
+            <div class="faction-card royal" onclick="selectFaction('ROYAL', this)">
+                <div class="faction-header">
+                    <span class="faction-icon">👑</span>
+                    <span class="faction-name">Tộc Hoàng Gia</span>
+                </div>
+                <p class="faction-desc">Vương triều hùng mạnh với khả năng phòng thủ vượt trội. Binh lính được trang bị giáp trụ kiên cố và khả năng phản đòn khiến kẻ thù phải dè chừng.</p>
+
+                <div class="faction-ability">
+                    <div class="faction-ability-title">⚡ Kỹ năng đặc biệt: Khiên Hoàng Gia</div>
+                    <div class="faction-ability-desc">Tiêu 3 🌾 + 1 lượt → Tạo khiên cho unit (+5 HP + phản đòn). Khi bị tấn công, phản lại đúng lượng sát thương nhận vào. Tồn tại 3 lượt.</div>
+                </div>
+
+                <div class="pros-cons">
+                    <div class="pros">
+                        <div class="pros-title">✅ Ưu điểm</div>
+                        <div class="pros-text">Phòng thủ vững chắc, counter rush hiệu quả, kiểm soát bản đồ tốt</div>
+                    </div>
+                    <div class="cons">
+                        <div class="cons-title">❌ Nhược điểm</div>
+                        <div class="cons-text">Tốn tài nguyên và lượt để kích hoạt khiên</div>
+                    </div>
+                </div>
+
+                <div class="units-section">
+                    <div class="units-title">🗡️ Đội hình:</div>
+                    <div class="units-list">
+                        <span class="unit-tag">⚔️ Lính bộ binh</span>
+                        <span class="unit-tag">🐴 Kỵ binh</span>
+                        <span class="unit-tag">🪖 Lính giáo</span>
+                        <span class="unit-tag">👨‍🌾 Nông dân</span>
+                    </div>
+                </div>
+
+                <div class="selected-indicator">✓ Đã chọn bộ tộc này</div>
+            </div>
+
+            <!-- Tộc Thiên Nhiên -->
+            <div class="faction-card nature" onclick="selectFaction('NATURE', this)">
+                <div class="faction-header">
+                    <span class="faction-icon">🌿</span>
+                    <span class="faction-name">Tộc Thiên Nhiên</span>
+                </div>
+                <p class="faction-desc">Hòa mình vào thiên nhiên hoang dã, triệu hồi sức mạnh của rừng già. Phù thủy có thể gọi thú rừng làm đồng minh chiến đấu.</p>
+
+                <div class="faction-ability">
+                    <div class="faction-ability-title">⚡ Kỹ năng đặc biệt: Triệu Hồi Thú Rừng</div>
+                    <div class="faction-ability-desc">Phù Thủy đứng trên ô rừng → triệu hồi thú ngẫu nhiên: 🐘 Voi (10%), 🐗 Lợn Rừng (20%), 🐺 Sói (35%), 🦌 Nai (35%)</div>
+                </div>
+
+                <div class="pros-cons">
+                    <div class="pros">
+                        <div class="pros-title">✅ Ưu điểm</div>
+                        <div class="pros-text">Bổ sung quân nhanh, áp sát mạnh, tận dụng địa hình rừng</div>
+                    </div>
+                    <div class="cons">
+                        <div class="cons-title">❌ Nhược điểm</div>
+                        <div class="cons-text">Unit yếu hơn, phụ thuộc mật độ rừng trên bản đồ</div>
+                    </div>
+                </div>
+
+                <div class="units-section">
+                    <div class="units-title">🗡️ Đội hình:</div>
+                    <div class="units-list">
+                        <span class="unit-tag">🏹 Thợ săn</span>
+                        <span class="unit-tag">🧙 Phù Thủy</span>
+                        <span class="unit-tag">🏹 Cung thủ</span>
+                        <span class="unit-tag">🌿 Druid</span>
+                        <span class="unit-tag">🌳 Cây khổng lồ</span>
+                        <span class="unit-tag">👨‍🌾 Nông dân</span>
+                    </div>
+                </div>
+
+                <div class="selected-indicator">✓ Đã chọn bộ tộc này</div>
+            </div>
+        </div>
+
+        <button class="confirm-btn" id="confirmBtn" onclick="confirmFaction()">
+            Bắt đầu chiến đấu →
+        </button>
+        <span class="back-btn" onclick="window.location.href='menu.html'">← Quay lại Menu</span>
+    </div>
+
+    <script>
+        const player = JSON.parse(localStorage.getItem('player'));
+        if (!player) window.location.href = 'login.html';
+
+        let selectedFaction = null;
+
+        function selectFaction(faction, card) {
+            document.querySelectorAll('.faction-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectedFaction = faction;
+            document.getElementById('confirmBtn').classList.add('active');
+        }
+
+        function confirmFaction() {
+            if (!selectedFaction) return;
+            localStorage.setItem('faction', selectedFaction);
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
