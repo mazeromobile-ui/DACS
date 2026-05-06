@@ -210,7 +210,13 @@
                     msg.className = 'message success';
                     msg.textContent = `Chào mừng ${data.player.username}! Đang vào game...`;
                     localStorage.setItem('player', JSON.stringify(data.player));
-                    setTimeout(() => window.location.href = 'menu.html', 1500);
+                    setTimeout(() => {
+                        if (data.player.role === 'admin') {
+                            window.location.href = 'admin.html';
+                        } else {
+                            window.location.href = 'menu.html';
+                        }
+                    }, 1500);
                 } else {
                     msg.className = 'message error';
                     msg.textContent = data.message;

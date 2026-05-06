@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turn2Havion - Admin Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 50%, #0a0a1a 100%);
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: #ffffff;
+        }
+
+        .header {
+            background: rgba(0,0,0,0.6);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 { font-size: 22px; color: #a29bfe; }
+        .header-right { display: flex; align-items: center; gap: 16px; }
+        .admin-badge {
+            background: linear-gradient(135deg, #d63031, #e17055);
+            padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+            color: #ffffff; padding: 8px 16px; border-radius: 8px;
+            cursor: pointer; font-size: 13px; transition: all 0.2s;
+        }
+        .logout-btn:hover { background: rgba(255,255,255,0.2); }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .stat-card:hover { background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+        .stat-icon { font-size: 36px; margin-bottom: 12px; }
+        .stat-value { font-size: 36px; font-weight: bold; color: #a29bfe; }
+        .stat-label { font-size: 13px; color: #b2bec3; margin-top: 4px; }
+
+        /* Player Table */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .section-title { font-size: 18px; font-weight: bold; color: #a29bfe; }
+
+        .search-box {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: #ffffff;
+            font-size: 13px;
+            width: 220px;
+            outline: none;
+        }
+        .search-box::placeholder { color: #636e72; }
+        .search-box:focus { border-color: #a29bfe; }
+
+        .table-wrapper {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: rgba(108,92,231,0.2); }
+        th {
+            padding: 14px 16px; text-align: left;
+            font-size: 12px; color: #b2bec3; text-transform: uppercase;
+            letter-spacing: 0.5px; font-weight: bold;
+        }
+        td { padding: 14px 16px; border-top: 1px solid rgba(255,255,255,0.05); font-size: 13px; }
+        tr:hover td { background: rgba(255,255,255,0.03); }
+
+        .rank-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: bold;
+        }
+        .rank-iron     { background: rgba(99,110,114,0.3); color: #b2bec3; }
+        .rank-bronze   { background: rgba(174,90,65,0.3); color: #e17055; }
+        .rank-silver   { background: rgba(178,190,195,0.3); color: #dfe6e9; }
+        .rank-gold     { background: rgba(253,203,110,0.3); color: #fdcb6e; }
+        .rank-platinum { background: rgba(0,184,148,0.3); color: #00b894; }
+        .rank-emerald  { background: rgba(0,184,148,0.4); color: #55efc4; }
+        .rank-diamond  { background: rgba(108,92,231,0.3); color: #a29bfe; }
+
+        .role-badge {
+            display: inline-block; padding: 3px 10px; border-radius: 20px;
+            font-size: 11px; font-weight: bold;
+        }
+        .role-admin { background: rgba(214,48,49,0.3); color: #d63031; }
+        .role-user  { background: rgba(0,184,148,0.2); color: #00b894; }
+
+        .btn-delete {
+            background: rgba(214,48,49,0.15);
+            border: 1px solid rgba(214,48,49,0.3);
+            color: #d63031; padding: 6px 14px; border-radius: 6px;
+            cursor: pointer; font-size: 12px; transition: all 0.2s;
+        }
+        .btn-delete:hover { background: rgba(214,48,49,0.3); }
+        .btn-delete:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        .empty-state {
+            text-align: center; padding: 48px; color: #636e72;
+        }
+        .empty-state div { font-size: 36px; margin-bottom: 12px; }
+
+        .loading { text-align: center; padding: 48px; color: #b2bec3; }
+
+        /* Modal */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.7); z-index: 1000;
+            justify-content: center; align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: #1a1a2e; border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px; padding: 32px; width: 400px; text-align: center;
+        }
+        .modal h3 { font-size: 18px; margin-bottom: 12px; color: #ffffff; }
+        .modal p { color: #b2bec3; font-size: 14px; margin-bottom: 24px; }
+        .modal-btns { display: flex; gap: 12px; justify-content: center; }
+        .btn-confirm {
+            background: linear-gradient(135deg, #d63031, #e17055);
+            color: white; border: none; padding: 10px 24px;
+            border-radius: 8px; cursor: pointer; font-weight: bold;
+        }
+        .btn-cancel {
+            background: rgba(255,255,255,0.1); color: white;
+            border: 1px solid rgba(255,255,255,0.2); padding: 10px 24px;
+            border-radius: 8px; cursor: pointer;
+        }
+
+        .toast {
+            position: fixed; bottom: 24px; right: 24px;
+            background: #1a1a2e; border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px; padding: 14px 20px;
+            font-size: 13px; z-index: 9999; display: none;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .toast.show { display: block; }
+        .toast.success { border-color: #00b894; color: #00b894; }
+        .toast.error { border-color: #d63031; color: #d63031; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>⚔️ Turn2Havion Admin</h1>
+    <div class="header-right">
+        <span id="adminName">Admin</span>
+        <span class="admin-badge">👑 ADMIN</span>
+        <button class="logout-btn" onclick="logout()">Đăng xuất</button>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value" id="totalPlayers">-</div>
+            <div class="stat-label">Tổng người chơi</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🎮</div>
+            <div class="stat-value" id="totalMatches">-</div>
+            <div class="stat-label">Tổng trận đấu</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-value" id="totalWins">-</div>
+            <div class="stat-label">Tổng trận hoàn thành</div>
+        </div>
+    </div>
+
+    <!-- Player Table -->
+    <div class="section-header">
+        <span class="section-title">📋 Danh sách người chơi</span>
+        <input class="search-box" type="text" placeholder="🔍 Tìm kiếm username..." oninput="filterPlayers(this.value)">
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Vai trò</th>
+                    <th>Rank</th>
+                    <th>Điểm</th>
+                    <th>Thắng</th>
+                    <th>Thua</th>
+                    <th>Ngày tạo</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody id="playerTableBody">
+                <tr><td colspan="10" class="loading">⏳ Đang tải...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal xác nhận xóa -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+        <h3>🗑️ Xác nhận xóa</h3>
+        <p id="deleteModalText">Bạn có chắc muốn xóa tài khoản này?</p>
+        <div class="modal-btns">
+            <button class="btn-cancel" onclick="closeModal()">Hủy</button>
+            <button class="btn-confirm" onclick="confirmDelete()">Xóa</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    const admin = JSON.parse(localStorage.getItem('player'));
+    if (!admin || admin.role !== 'admin') {
+        window.location.href = 'login.html';
+    }
+    document.getElementById('adminName').textContent = admin.username;
+
+    const RANK_ICONS = {
+        'Sắt': '🪨', 'Đồng': '🟤', 'Bạc': '⚪',
+        'Vàng': '🟡', 'Bạch Kim': '💠', 'Lục Bảo': '💚', 'Kim Cương': '💎'
+    };
+
+    const RANK_CLASSES = {
+        'Sắt': 'rank-iron', 'Đồng': 'rank-bronze', 'Bạc': 'rank-silver',
+        'Vàng': 'rank-gold', 'Bạch Kim': 'rank-platinum',
+        'Lục Bảo': 'rank-emerald', 'Kim Cương': 'rank-diamond'
+    };
+
+    let allPlayers = [];
+    let deleteTargetId = null;
+
+    function showToast(message, type) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = `toast show ${type}`;
+        setTimeout(() => toast.className = 'toast', 3000);
+    }
+
+    async function loadStats() {
+        try {
+            const res = await fetch('http://localhost:3000/api/admin/stats');
+            const data = await res.json();
+            document.getElementById('totalPlayers').textContent = data.totalPlayers;
+            document.getElementById('totalMatches').textContent = data.totalMatches;
+            document.getElementById('totalWins').textContent = data.totalWins;
+        } catch (err) {
+            console.error('Lỗi load stats:', err);
+        }
+    }
+
+    async function loadPlayers() {
+        try {
+            const res = await fetch('http://localhost:3000/api/admin/players');
+            allPlayers = await res.json();
+            renderPlayers(allPlayers);
+        } catch (err) {
+            document.getElementById('playerTableBody').innerHTML =
+                '<tr><td colspan="10" class="empty-state"><div>❌</div>Lỗi tải dữ liệu</td></tr>';
+        }
+    }
+
+    function renderPlayers(players) {
+        const tbody = document.getElementById('playerTableBody');
+        if (players.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="10" class="empty-state"><div>👥</div>Không tìm thấy người chơi</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = players.map((p, i) => {
+            const rankName = p.rank_name || 'Sắt';
+            const rankIcon = RANK_ICONS[rankName] || '🪨';
+            const rankClass = RANK_CLASSES[rankName] || 'rank-iron';
+            const createdAt = p.created_at ? new Date(p.created_at).toLocaleDateString('vi-VN') : '-';
+            const isAdmin = p.role === 'admin';
+
+            return `
+                <tr>
+                    <td style="color:#636e72">${i + 1}</td>
+                    <td style="font-weight:bold">${p.username}</td>
+                    <td style="color:#b2bec3">${p.email}</td>
+                    <td><span class="role-badge ${isAdmin ? 'role-admin' : 'role-user'}">${isAdmin ? '👑 Admin' : '👤 User'}</span></td>
+                    <td><span class="rank-badge ${rankClass}">${rankIcon} ${rankName}</span></td>
+                    <td style="color:#a29bfe;font-weight:bold">${p.score || 0}</td>
+                    <td style="color:#00b894">${p.wins || 0}W</td>
+                    <td style="color:#d63031">${p.losses || 0}L</td>
+                    <td style="color:#636e72">${createdAt}</td>
+                    <td>
+                        <button class="btn-delete" onclick="openDeleteModal(${p.id}, '${p.username}')" ${isAdmin ? 'disabled title="Không thể xóa Admin"' : ''}>
+                            🗑️ Xóa
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function filterPlayers(query) {
+        const filtered = allPlayers.filter(p =>
+            p.username.toLowerCase().includes(query.toLowerCase()) ||
+            p.email.toLowerCase().includes(query.toLowerCase())
+        );
+        renderPlayers(filtered);
+    }
+
+    function openDeleteModal(id, username) {
+        deleteTargetId = id;
+        document.getElementById('deleteModalText').textContent =
+            `Bạn có chắc muốn xóa tài khoản "${username}"? Hành động này không thể hoàn tác!`;
+        document.getElementById('deleteModal').classList.add('active');
+    }
+
+    function closeModal() {
+        deleteTargetId = null;
+        document.getElementById('deleteModal').classList.remove('active');
+    }
+
+    async function confirmDelete() {
+        if (!deleteTargetId) return;
+        try {
+            const res = await fetch(`http://localhost:3000/api/admin/players/${deleteTargetId}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (res.ok) {
+                showToast('✅ Xóa tài khoản thành công!', 'success');
+                closeModal();
+                loadPlayers();
+                loadStats();
+            } else {
+                showToast('❌ ' + data.message, 'error');
+            }
+        } catch (err) {
+            showToast('❌ Lỗi kết nối server!', 'error');
+        }
+        closeModal();
+    }
+
+    function logout() {
+        localStorage.removeItem('player');
+        window.location.href = 'login.html';
+    }
+
+    // Load data
+    loadStats();
+    loadPlayers();
+</script>
+</body>
+</html>
