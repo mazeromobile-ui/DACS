@@ -319,6 +319,46 @@ app.get('/api/leaderboard', async (req, res) => {
 });
 
 // =====================
+// API lấy profile
+// =====================
+app.get('/api/profile/:id', async (req, res) => {
+    const { id } = req.params;
+    try {
+        const player = await sql.query`
+            SELECT p.id, p.username, p.email, p.created_at,
+                   l.wins, l.losses, l.score, l.rank_name, l.rank_points
+            FROM PLAYERS p
+            LEFT JOIN LEADERBOARD l ON p.id = l.player_id
+            WHERE p.id = ${id}
+        `;
+        if (player.recordset.length === 0)
+            return res.status(404).json({ message: 'Không tìm thấy người chơi!' });
+
+        const matches = await sql.query`
+            SELECT TOP 10
+                mh.played_at,
+                mh.turns_played,
+                CASE WHEN mh.winner_id = ${id} THEN 'Thắng' ELSE 'Thua' END as result,
+                CASE WHEN mh.winner_id = ${id} THEN p2.username ELSE p1.username END as opponent
+            FROM MATCH_HISTORY mh
+            JOIN GAME_SESSIONS gs ON mh.session_id = gs.id
+            JOIN GAME_PLAYERS gp1 ON gs.id = gp1.session_id AND gp1.player_id = ${id}
+            JOIN PLAYERS p1 ON gp1.player_id = p1.id
+            LEFT JOIN GAME_PLAYERS gp2 ON gs.id = gp2.session_id AND gp2.player_id != ${id}
+            LEFT JOIN PLAYERS p2 ON gp2.player_id = p2.id
+            ORDER BY mh.played_at DESC
+        `;
+
+        res.json({
+            player: player.recordset[0],
+            matches: matches.recordset
+        });
+    } catch (err) {
+        res.status(500).json({ message: 'Lỗi server: ' + err.message });
+    }
+});
+
+// =====================
 // LƯU KẾT QUẢ + CẬP NHẬT RANK
 // =====================
 async function saveMatchResult(winnerId, loserId, turnsPlayed, sessionId) {

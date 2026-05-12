@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turn2Havion - Profile</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #0a1628;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: #ffffff;
+        }
+
+        .bg {
+            position: fixed; inset: 0; z-index: 0;
+            background: linear-gradient(135deg, #0a1628, #0d2137, #0a1f2e);
+            background-size: 400% 400%;
+            animation: bgShift 8s ease infinite;
+        }
+        @keyframes bgShift {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .orb {
+            position: fixed; border-radius: 50%;
+            filter: blur(80px); opacity: 0.12;
+            animation: float 6s ease-in-out infinite;
+            z-index: 0;
+        }
+        .orb1 { width: 400px; height: 400px; background: #0984e3; top: -100px; left: -100px; }
+        .orb2 { width: 300px; height: 300px; background: #00cec9; bottom: -80px; right: -80px; animation-delay: 2s; }
+        .orb3 { width: 200px; height: 200px; background: #74b9ff; top: 40%; right: 10%; animation-delay: 4s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-30px); }
+        }
+
+        .back-home-btn {
+            position: fixed; top: 16px; left: 16px;
+            background: rgba(255,255,255,0.08);
+            border: 1.5px solid rgba(255,255,255,0.15);
+            color: #ffffff; padding: 9px 18px;
+            border-radius: 10px; font-size: 13px;
+            text-decoration: none; z-index: 100;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(8px);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .back-home-btn:hover {
+            background: rgba(116,185,255,0.2);
+            border-color: #74b9ff; color: #74b9ff;
+            transform: translateX(-3px);
+            box-shadow: 0 4px 20px rgba(9,132,227,0.3);
+        }
+
+        .container {
+            position: relative; z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 80px 24px 40px;
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* PROFILE HEADER */
+        .profile-header {
+            display: flex; align-items: center; gap: 28px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(116,185,255,0.15);
+            border-radius: 20px; padding: 32px;
+            margin-bottom: 24px;
+        }
+
+        .avatar {
+            width: 88px; height: 88px; border-radius: 50%;
+            background: linear-gradient(135deg, #0984e3, #74b9ff);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 36px; flex-shrink: 0;
+            box-shadow: 0 8px 32px rgba(9,132,227,0.4);
+        }
+
+        .profile-info { flex: 1; }
+        .profile-username { font-size: 26px; font-weight: bold; margin-bottom: 6px; }
+        .profile-email { color: #b2bec3; font-size: 13px; margin-bottom: 6px; }
+        .profile-joined { color: #636e72; font-size: 12px; }
+
+        .rank-display {
+            display: flex; align-items: center; gap: 12px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px; padding: 14px 20px;
+            flex-shrink: 0;
+            border: 1px solid rgba(116,185,255,0.1);
+        }
+        .rank-icon-big { font-size: 40px; }
+        .rank-info { text-align: center; }
+        .rank-name-big { font-size: 16px; font-weight: bold; margin-bottom: 4px; }
+        .rank-pts-big { font-size: 12px; color: #b2bec3; }
+
+        /* STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px; margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(116,185,255,0.1);
+            border-radius: 14px; padding: 20px;
+            text-align: center; transition: all 0.2s;
+        }
+        .stat-card:hover {
+            background: rgba(9,132,227,0.08);
+            border-color: rgba(116,185,255,0.3);
+            transform: translateY(-3px);
+        }
+        .stat-icon { font-size: 24px; margin-bottom: 8px; }
+        .stat-value { font-size: 28px; font-weight: bold; }
+        .stat-label { font-size: 11px; color: #636e72; margin-top: 4px; }
+
+        /* RANK PROGRESS */
+        .section-box {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(116,185,255,0.1);
+            border-radius: 14px; padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 16px; font-weight: bold;
+            color: #74b9ff; margin-bottom: 16px;
+        }
+
+        .progress-bar-wrap {
+            display: flex; align-items: center;
+            gap: 12px; margin-bottom: 8px;
+        }
+        .progress-bar-bg {
+            flex: 1; height: 10px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 10px; overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%; border-radius: 10px;
+            background: linear-gradient(90deg, #0984e3, #74b9ff);
+            transition: width 1s ease;
+        }
+        .progress-text { font-size: 12px; color: #b2bec3; white-space: nowrap; }
+
+        .rank-milestones {
+            display: flex; justify-content: space-between;
+            margin-top: 16px;
+        }
+        .milestone {
+            display: flex; flex-direction: column;
+            align-items: center; gap: 4px;
+            font-size: 10px; color: #636e72;
+        }
+        .milestone.achieved { color: #74b9ff; }
+        .milestone-icon { font-size: 18px; }
+
+        /* MATCH HISTORY */
+        .match-history-box {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(116,185,255,0.1);
+            border-radius: 14px; overflow: hidden;
+        }
+
+        .match-history-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .match-row {
+            display: grid;
+            grid-template-columns: 90px 1fr 100px 80px;
+            padding: 14px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            align-items: center;
+            transition: background 0.2s; font-size: 13px;
+        }
+        .match-row:hover { background: rgba(255,255,255,0.03); }
+        .match-row:last-child { border-bottom: none; }
+
+        .result-win {
+            display: inline-block;
+            background: rgba(0,184,148,0.2);
+            color: #00b894; padding: 3px 12px;
+            border-radius: 20px; font-size: 12px; font-weight: bold;
+            border: 1px solid rgba(0,184,148,0.3);
+        }
+        .result-lose {
+            display: inline-block;
+            background: rgba(214,48,49,0.2);
+            color: #d63031; padding: 3px 12px;
+            border-radius: 20px; font-size: 12px; font-weight: bold;
+            border: 1px solid rgba(214,48,49,0.3);
+        }
+
+        .match-opponent { color: #ffffff; font-weight: bold; }
+        .match-turns { color: #636e72; font-size: 12px; }
+        .match-date { color: #636e72; font-size: 11px; }
+        .match-empty { padding: 40px; text-align: center; color: #636e72; }
+        .loading { text-align: center; padding: 60px; color: #b2bec3; }
+    </style>
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+
+    <a href="index.html" class="back-home-btn">
+        <span>←</span> Trang chủ
+    </a>
+
+    <div class="container">
+        <div id="content">
+            <div class="loading">⏳ Đang tải profile...</div>
+        </div>
+    </div>
+
+    <script>
+        const player = JSON.parse(localStorage.getItem('player'));
+        if (!player) window.location.href = 'login.html';
+
+        const RANKS = [
+            { name: 'Sắt',      icon: '🪨', minPoints: 0,   color: '#b2bec3' },
+            { name: 'Đồng',     icon: '🟤', minPoints: 100, color: '#e17055' },
+            { name: 'Bạc',      icon: '⚪', minPoints: 200, color: '#dfe6e9' },
+            { name: 'Vàng',     icon: '🟡', minPoints: 300, color: '#fdcb6e' },
+            { name: 'Bạch Kim', icon: '💠', minPoints: 400, color: '#74b9ff' },
+            { name: 'Lục Bảo',  icon: '💚', minPoints: 500, color: '#00b894' },
+            { name: 'Kim Cương', icon: '💎', minPoints: 600, color: '#a29bfe' },
+        ];
+
+        function getRankInfo(rankName) {
+            return RANKS.find(r => r.name === rankName) || RANKS[0];
+        }
+
+        function getNextRank(rankName) {
+            const idx = RANKS.findIndex(r => r.name === rankName);
+            return idx < RANKS.length - 1 ? RANKS[idx + 1] : null;
+        }
+
+        function getProgressPercent(score, rankName) {
+            const rank = RANKS.find(r => r.name === rankName) || RANKS[0];
+            const nextRank = getNextRank(rankName);
+            if (!nextRank) return 100;
+            const progress = score - rank.minPoints;
+            const needed = nextRank.minPoints - rank.minPoints;
+            return Math.min(100, Math.floor((progress / needed) * 100));
+        }
+
+        async function loadProfile() {
+            try {
+                const res = await fetch(`http://localhost:3000/api/profile/${player.id}`);
+                const data = await res.json();
+                if (!res.ok) {
+                    document.getElementById('content').innerHTML = '<div class="loading">❌ Không tìm thấy profile!</div>';
+                    return;
+                }
+
+                const p = data.player;
+                const matches = data.matches || [];
+                const rankInfo = getRankInfo(p.rank_name || 'Sắt');
+                const nextRank = getNextRank(p.rank_name || 'Sắt');
+                const progress = getProgressPercent(p.score || 0, p.rank_name || 'Sắt');
+                const winRate = p.wins + p.losses > 0
+                    ? Math.floor((p.wins / (p.wins + p.losses)) * 100) : 0;
+                const joinedDate = new Date(p.created_at).toLocaleDateString('vi-VN');
+
+                document.getElementById('content').innerHTML = `
+                    <div class="profile-header">
+                        <div class="avatar">⚔️</div>
+                        <div class="profile-info">
+                            <div class="profile-username">${p.username}</div>
+                            <div class="profile-email">📧 ${p.email}</div>
+                            <div class="profile-joined">📅 Tham gia: ${joinedDate}</div>
+                        </div>
+                        <div class="rank-display">
+                            <div class="rank-icon-big">${rankInfo.icon}</div>
+                            <div class="rank-info">
+                                <div class="rank-name-big" style="color:${rankInfo.color}">${rankInfo.name}</div>
+                                <div class="rank-pts-big">${p.score || 0} điểm</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">🏆</div>
+                            <div class="stat-value" style="color:#00b894">${p.wins || 0}</div>
+                            <div class="stat-label">Trận thắng</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">💔</div>
+                            <div class="stat-value" style="color:#d63031">${p.losses || 0}</div>
+                            <div class="stat-label">Trận thua</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🎮</div>
+                            <div class="stat-value" style="color:#74b9ff">${(p.wins||0)+(p.losses||0)}</div>
+                            <div class="stat-label">Tổng trận</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-value" style="color:#fdcb6e">${winRate}%</div>
+                            <div class="stat-label">Tỉ lệ thắng</div>
+                        </div>
+                    </div>
+
+                    <div class="section-box">
+                        <div class="section-title">📈 Tiến trình rank</div>
+                        <div class="progress-bar-wrap">
+                            <span style="font-size:20px">${rankInfo.icon}</span>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" style="width:${progress}%"></div>
+                            </div>
+                            <span style="font-size:20px">${nextRank ? nextRank.icon : '👑'}</span>
+                            <span class="progress-text">${progress}%</span>
+                        </div>
+                        <div style="text-align:center;font-size:12px;color:#b2bec3;margin-top:8px">
+                            ${nextRank
+                                ? `Cần thêm <strong style="color:#74b9ff">${nextRank.minPoints-(p.score||0)}</strong> điểm để lên <strong style="color:${nextRank.color}">${nextRank.name}</strong>`
+                                : `<strong style="color:#74b9ff">🎉 Đã đạt rank tối đa - Kim Cương!</strong>`
+                            }
+                        </div>
+                        <div class="rank-milestones">
+                            ${RANKS.map(r => `
+                                <div class="milestone ${(p.score||0) >= r.minPoints ? 'achieved' : ''}">
+                                    <div class="milestone-icon">${r.icon}</div>
+                                    <div>${r.name}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="match-history-box">
+                        <div class="match-history-header">
+                            <div class="section-title">📜 Lịch sử trận đấu gần đây</div>
+                        </div>
+                        ${matches.length === 0
+                            ? '<div class="match-empty">🎮 Chưa có trận đấu nào!</div>'
+                            : matches.map(m => {
+                                const isWin = m.result === 'Thắng';
+                                const date = new Date(m.played_at).toLocaleDateString('vi-VN');
+                                return `
+                                    <div class="match-row">
+                                        <div><span class="${isWin?'result-win':'result-lose'}">${isWin?'🏆 Thắng':'💔 Thua'}</span></div>
+                                        <div class="match-opponent">vs ${m.opponent || 'Unknown'}</div>
+                                        <div class="match-turns">⚔️ ${m.turns_played} lượt</div>
+                                        <div class="match-date">${date}</div>
+                                    </div>
+                                `;
+                            }).join('')
+                        }
+                    </div>
+                `;
+            } catch (err) {
+                document.getElementById('content').innerHTML = '<div class="loading">❌ Lỗi kết nối server!</div>';
+            }
+        }
+
+        loadProfile();
+    </script>
+</body>
+</html>

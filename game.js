@@ -41,9 +41,9 @@ const HEX_SIZE = Math.min(
 // Màu sắc Polytopia style - sặc sỡ hơn
 const TERRAIN_TYPES = {
     PLAINS:   { color: '#6ab04c', label: 'Đồng bằng', walkable: true },
-    FOREST:   { color: '#218c74', label: 'Rừng',       walkable: false },
-    MOUNTAIN: { color: '#a29bfe', label: 'Núi',         walkable: false },
-    WATER:    { color: '#0652DD', label: 'Biển',        walkable: false },
+    FOREST:   { color: '#27ae60', label: 'Rừng',       walkable: false },
+    MOUNTAIN: { color: '#95a5a6', label: 'Núi',         walkable: false },
+    WATER:    { color: '#74b9ff', label: 'Biển',        walkable: false },
     DESERT:   { color: '#f9ca24', label: 'Sa mạc',      walkable: false },
 };
 
@@ -621,19 +621,20 @@ function endAITurn() {
 // =====================
 // VẼ - COLORFUL STYLE
 // =====================
-function drawHex(x, y, color, isSelected, isReachable, isAttackable) {
+function drawHex(x, y, terrain, isSelected, isReachable, isAttackable) {
     ctx.beginPath();
-    for (let i=0; i<6; i++) {
-        const angle=(Math.PI/3)*i-Math.PI/6;
-        const px=x+HEX_SIZE*Math.cos(angle), py=y+HEX_SIZE*Math.sin(angle);
-        if (i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI/3)*i - Math.PI/6;
+        const px = x + HEX_SIZE * Math.cos(angle);
+        const py = y + HEX_SIZE * Math.sin(angle);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
     }
     ctx.closePath();
 
-    // Gradient fill cho colorful style
     const grad = ctx.createRadialGradient(x, y-HEX_SIZE*0.2, 0, x, y, HEX_SIZE);
-    grad.addColorStop(0, lightenColor(color, 30));
-    grad.addColorStop(1, color);
+    grad.addColorStop(0, lightenColor(TERRAIN_TYPES[terrain].color, 30));
+    grad.addColorStop(1, TERRAIN_TYPES[terrain].color);
     ctx.fillStyle = grad;
     ctx.fill();
 
@@ -661,26 +662,32 @@ function lightenColor(hex, amount) {
 
 function drawMap() {
     updateVisibility();
-    for (let row=0; row<GRID_ROWS; row++) {
-        for (let col=0; col<GRID_COLS; col++) {
-            const {x,y}=getHexCenter(row,col);
+    for (let row = 0; row < GRID_ROWS; row++) {
+        for (let col = 0; col < GRID_COLS; col++) {
+            const {x, y} = getHexCenter(row, col);
             if (!visibleHexes.has(`${row},${col}`)) {
+                // Vẽ ô tối
                 ctx.beginPath();
-                for (let i=0;i<6;i++){const a=(Math.PI/3)*i-Math.PI/6;const px=x+HEX_SIZE*Math.cos(a),py=y+HEX_SIZE*Math.sin(a);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+                for (let i = 0; i < 6; i++) {
+                    const angle = (Math.PI/3)*i - Math.PI/6;
+                    const px = x + HEX_SIZE * Math.cos(angle);
+                    const py = y + HEX_SIZE * Math.sin(angle);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
                 ctx.closePath();
-                // Dark fog với gradient
-                const grad=ctx.createRadialGradient(x,y,0,x,y,HEX_SIZE);
-                grad.addColorStop(0,'#111122');
-                grad.addColorStop(1,'#0a0a15');
-                ctx.fillStyle=grad; ctx.fill();
-                ctx.strokeStyle='rgba(100,100,150,0.1)'; ctx.lineWidth=1; ctx.stroke();
+                ctx.fillStyle = '#0a0a15';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
                 continue;
             }
-            const color=TERRAIN_TYPES[mapData[row][col]].color;
-            const isSel=selectedHex&&selectedHex.row===row&&selectedHex.col===col;
-            const isReach=reachableHexes.some(h=>h.row===row&&h.col===col);
-            const isAtk=attackableUnits.some(u=>u.row===row&&u.col===col);
-            drawHex(x,y,color,isSel,isReach,isAtk);
+            const terrain = mapData[row][col];
+            const isSel = selectedHex && selectedHex.row === row && selectedHex.col === col;
+            const isReach = reachableHexes.some(h => h.row === row && h.col === col);
+            const isAtk = attackableUnits.some(u => u.row === row && u.col === col);
+            drawHex(x, y, mapData[row][col], isSel, isReach, isAtk);
         }
     }
 }

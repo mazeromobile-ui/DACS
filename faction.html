@@ -8,234 +8,260 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            background-color: #1a1a2e;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            background: #0a1628;
             min-height: 100vh;
             font-family: Arial, sans-serif;
-            padding: 20px;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .bg {
+            position: fixed; inset: 0; z-index: 0;
+            background: linear-gradient(135deg, #0a1628, #0d2137, #0a1f2e);
+            background-size: 400% 400%;
+            animation: bgShift 8s ease infinite;
+        }
+        @keyframes bgShift {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .orb {
+            position: fixed; border-radius: 50%;
+            filter: blur(80px); opacity: 0.12;
+            animation: float 6s ease-in-out infinite;
+            z-index: 0;
+        }
+        .orb1 { width: 400px; height: 400px; background: #0984e3; top: -100px; left: -100px; }
+        .orb2 { width: 300px; height: 300px; background: #00cec9; bottom: -80px; right: -80px; animation-delay: 2s; }
+        .orb3 { width: 200px; height: 200px; background: #74b9ff; top: 40%; right: 10%; animation-delay: 4s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-30px); }
+        }
+
+        .back-home-btn {
+            position: fixed; top: 16px; left: 16px;
+            background: rgba(255,255,255,0.08);
+            border: 1.5px solid rgba(255,255,255,0.15);
+            color: #ffffff; padding: 9px 18px;
+            border-radius: 10px; font-size: 13px;
+            text-decoration: none; z-index: 100;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(8px);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .back-home-btn:hover {
+            background: rgba(116,185,255,0.2);
+            border-color: #74b9ff; color: #74b9ff;
+            transform: translateX(-3px);
+            box-shadow: 0 4px 20px rgba(9,132,227,0.3);
         }
 
         .container {
-            width: 100%;
-            max-width: 900px;
+            position: relative; z-index: 1;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 60px 24px 40px;
             text-align: center;
+            animation: popIn 0.5s ease;
         }
 
-        h1 { color: #ffffff; font-size: 32px; margin-bottom: 8px; }
-        .subtitle { color: #aaaaaa; font-size: 14px; margin-bottom: 40px; }
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 32px; font-weight: bold;
+            background: linear-gradient(135deg, #ffffff, #74b9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+        .subtitle { color: #b2bec3; font-size: 14px; margin-bottom: 40px; }
 
         .factions {
-            display: flex;
-            gap: 24px;
-            justify-content: center;
-            flex-wrap: wrap;
+            display: flex; gap: 24px;
+            justify-content: center; flex-wrap: wrap;
             margin-bottom: 32px;
         }
 
         .faction-card {
-            width: 380px;
-            background: #16213e;
-            border: 2px solid #4a4a8a;
-            border-radius: 16px;
-            padding: 28px;
-            cursor: pointer;
-            transition: all 0.2s;
-            text-align: left;
+            width: 400px;
+            border-radius: 20px; padding: 32px;
+            cursor: pointer; transition: all 0.3s;
+            text-align: left; position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
         }
 
-        .faction-card:hover {
-            transform: translateY(-4px);
-            border-color: #7a7acf;
+        .faction-card::before {
+            content: ''; position: absolute; inset: 0;
+            opacity: 0; transition: opacity 0.3s;
         }
+        .faction-card:hover::before { opacity: 1; }
+        .faction-card:hover { transform: translateY(-6px); }
+
+        .faction-royal {
+            background: linear-gradient(135deg, rgba(214,48,49,0.12), rgba(13,33,55,0.9));
+            border-color: rgba(214,48,49,0.3);
+        }
+        .faction-royal::before {
+            background: radial-gradient(circle at top left, rgba(214,48,49,0.1), transparent);
+        }
+        .faction-royal:hover { border-color: #d63031; box-shadow: 0 16px 48px rgba(214,48,49,0.25); }
+
+        .faction-nature {
+            background: linear-gradient(135deg, rgba(0,184,148,0.12), rgba(13,33,55,0.9));
+            border-color: rgba(0,184,148,0.3);
+        }
+        .faction-nature::before {
+            background: radial-gradient(circle at top left, rgba(0,184,148,0.1), transparent);
+        }
+        .faction-nature:hover { border-color: #00b894; box-shadow: 0 16px 48px rgba(0,184,148,0.25); }
 
         .faction-card.selected {
-            border-color: #f1c40f;
-            background: #1e2d5e;
-            box-shadow: 0 0 20px rgba(241,196,15,0.3);
+            border-color: #fdcb6e !important;
+            box-shadow: 0 0 30px rgba(253,203,110,0.3) !important;
         }
-
-        .faction-card.royal { border-color: #e74c3c; }
-        .faction-card.royal:hover { border-color: #ff6b6b; }
-        .faction-card.royal.selected { border-color: #f1c40f; }
-
-        .faction-card.nature { border-color: #2ecc71; }
-        .faction-card.nature:hover { border-color: #55efc4; }
-        .faction-card.nature.selected { border-color: #f1c40f; }
 
         .faction-header {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 16px;
+            display: flex; align-items: center;
+            gap: 16px; margin-bottom: 16px;
         }
-
-        .faction-icon { font-size: 48px; }
-
-        .faction-name {
-            color: #ffffff;
-            font-size: 22px;
-            font-weight: bold;
-        }
+        .faction-icon { font-size: 52px; }
+        .faction-name { font-size: 22px; font-weight: bold; }
+        .faction-royal .faction-name { color: #e17055; }
+        .faction-nature .faction-name { color: #00b894; }
 
         .faction-desc {
-            color: #aaaaaa;
-            font-size: 13px;
-            line-height: 1.6;
-            margin-bottom: 16px;
+            color: #b2bec3; font-size: 13px;
+            line-height: 1.6; margin-bottom: 16px;
         }
 
         .faction-ability {
-            background: rgba(255,255,255,0.05);
-            border-radius: 8px;
-            padding: 12px;
-            margin-bottom: 16px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px; padding: 12px;
+            margin-bottom: 16px; font-size: 12px;
+            color: #b2bec3; line-height: 1.5;
+            border-left: 3px solid;
         }
-
-        .faction-ability-title {
-            color: #f1c40f;
-            font-size: 13px;
-            font-weight: bold;
-            margin-bottom: 6px;
-        }
-
-        .faction-ability-desc {
-            color: #cccccc;
-            font-size: 12px;
-            line-height: 1.5;
-        }
+        .faction-royal .faction-ability { border-color: #e17055; }
+        .faction-nature .faction-ability { border-color: #00b894; }
+        .faction-ability span { font-weight: bold; }
+        .faction-royal .faction-ability span { color: #e17055; }
+        .faction-nature .faction-ability span { color: #00b894; }
 
         .pros-cons {
-            display: flex;
-            gap: 12px;
+            display: flex; gap: 10px; margin-bottom: 16px;
         }
-
         .pros, .cons {
-            flex: 1;
-            background: rgba(255,255,255,0.03);
-            border-radius: 8px;
-            padding: 10px;
+            flex: 1; background: rgba(0,0,0,0.2);
+            border-radius: 8px; padding: 10px;
         }
+        .pros-title { color: #00b894; font-size: 12px; font-weight: bold; margin-bottom: 4px; }
+        .cons-title { color: #d63031; font-size: 12px; font-weight: bold; margin-bottom: 4px; }
+        .pros-text, .cons-text { color: #b2bec3; font-size: 11px; line-height: 1.5; }
 
-        .pros-title { color: #2ecc71; font-size: 12px; font-weight: bold; margin-bottom: 4px; }
-        .cons-title { color: #e74c3c; font-size: 12px; font-weight: bold; margin-bottom: 4px; }
-        .pros-text, .cons-text { color: #aaaaaa; font-size: 11px; line-height: 1.5; }
-
-        .units-section { margin-top: 16px; }
-        .units-title { color: #ffffff; font-size: 13px; font-weight: bold; margin-bottom: 8px; }
         .units-list { display: flex; flex-wrap: wrap; gap: 6px; }
-
         .unit-tag {
-            background: rgba(255,255,255,0.08);
-            border-radius: 6px;
-            padding: 4px 10px;
-            font-size: 11px;
-            color: #cccccc;
+            background: rgba(255,255,255,0.07);
+            border-radius: 20px; padding: 4px 12px;
+            font-size: 11px; color: #dfe6e9;
+            border: 1px solid rgba(255,255,255,0.08);
         }
 
         .selected-indicator {
-            display: none;
-            color: #f1c40f;
-            font-size: 13px;
-            font-weight: bold;
-            margin-top: 12px;
-            text-align: center;
+            display: none; color: #fdcb6e;
+            font-size: 13px; font-weight: bold;
+            margin-top: 14px; text-align: center;
         }
-
         .faction-card.selected .selected-indicator { display: block; }
 
         .confirm-btn {
-            padding: 14px 48px;
-            background: #4a4a8a;
-            color: #ffffff;
-            border: none;
-            border-radius: 10px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-            opacity: 0.5;
+            padding: 14px 56px;
+            background: linear-gradient(135deg, #0984e3, #74b9ff);
+            color: #ffffff; border: none;
+            border-radius: 12px; font-size: 16px;
+            font-weight: bold; cursor: pointer;
+            transition: all 0.2s; opacity: 0.4;
             pointer-events: none;
+            box-shadow: 0 4px 20px rgba(9,132,227,0.3);
         }
-
         .confirm-btn.active {
-            opacity: 1;
-            pointer-events: all;
-            background: #f1c40f;
-            color: #1a1a2e;
+            opacity: 1; pointer-events: all;
         }
-
-        .confirm-btn.active:hover { background: #f39c12; }
+        .confirm-btn.active:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 32px rgba(9,132,227,0.5);
+        }
 
         .back-btn {
-            display: block;
-            margin-top: 16px;
-            color: #aaaaaa;
-            font-size: 13px;
-            cursor: pointer;
-            text-decoration: underline;
+            display: block; margin-top: 16px;
+            color: #636e72; font-size: 13px;
+            cursor: pointer; text-decoration: none;
+            transition: color 0.2s;
         }
-
-        .back-btn:hover { color: #ffffff; }
+        .back-btn:hover { color: #74b9ff; }
     </style>
 </head>
 <body>
+    <div class="bg"></div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+
+    <a href="menu.html" class="back-home-btn">
+        <span>←</span> Menu
+    </a>
+
     <div class="container">
-        <h1>⚔️ Chọn Bộ Tộc</h1>
+        <div class="title">⚔️ Chọn Bộ Tộc</div>
         <p class="subtitle">Mỗi bộ tộc có phong cách chiến đấu riêng biệt</p>
 
         <div class="factions">
             <!-- Tộc Hoàng Gia -->
-            <div class="faction-card royal" onclick="selectFaction('ROYAL', this)">
+            <div class="faction-card faction-royal" onclick="selectFaction('ROYAL', this)">
                 <div class="faction-header">
                     <span class="faction-icon">👑</span>
                     <span class="faction-name">Tộc Hoàng Gia</span>
                 </div>
                 <p class="faction-desc">Vương triều hùng mạnh với khả năng phòng thủ vượt trội. Binh lính được trang bị giáp trụ kiên cố và khả năng phản đòn khiến kẻ thù phải dè chừng.</p>
-
                 <div class="faction-ability">
-                    <div class="faction-ability-title">⚡ Kỹ năng đặc biệt: Khiên Hoàng Gia</div>
-                    <div class="faction-ability-desc">Tiêu 3 🌾 + 1 lượt → Tạo khiên cho unit (+5 HP + phản đòn). Khi bị tấn công, phản lại đúng lượng sát thương nhận vào. Tồn tại 3 lượt.</div>
+                    <span>⚡ Khiên Hoàng Gia:</span> Tiêu 3 🌾 + 1 lượt → +5HP + phản đòn 3 lượt
                 </div>
-
                 <div class="pros-cons">
                     <div class="pros">
                         <div class="pros-title">✅ Ưu điểm</div>
-                        <div class="pros-text">Phòng thủ vững chắc, counter rush hiệu quả, kiểm soát bản đồ tốt</div>
+                        <div class="pros-text">Phòng thủ vững, counter rush, kiểm soát bản đồ tốt</div>
                     </div>
                     <div class="cons">
                         <div class="cons-title">❌ Nhược điểm</div>
                         <div class="cons-text">Tốn tài nguyên và lượt để kích hoạt khiên</div>
                     </div>
                 </div>
-
-                <div class="units-section">
-                    <div class="units-title">🗡️ Đội hình:</div>
-                    <div class="units-list">
-                        <span class="unit-tag">⚔️ Lính bộ binh</span>
-                        <span class="unit-tag">🐴 Kỵ binh</span>
-                        <span class="unit-tag">🪖 Lính giáo</span>
-                        <span class="unit-tag">👨‍🌾 Nông dân</span>
-                    </div>
+                <div class="units-list">
+                    <span class="unit-tag">⚔️ Lính bộ binh</span>
+                    <span class="unit-tag">🐴 Kỵ binh</span>
+                    <span class="unit-tag">🪖 Lính giáo</span>
+                    <span class="unit-tag">👨‍🌾 Nông dân</span>
                 </div>
-
                 <div class="selected-indicator">✓ Đã chọn bộ tộc này</div>
             </div>
 
             <!-- Tộc Thiên Nhiên -->
-            <div class="faction-card nature" onclick="selectFaction('NATURE', this)">
+            <div class="faction-card faction-nature" onclick="selectFaction('NATURE', this)">
                 <div class="faction-header">
                     <span class="faction-icon">🌿</span>
                     <span class="faction-name">Tộc Thiên Nhiên</span>
                 </div>
-                <p class="faction-desc">Hòa mình vào thiên nhiên hoang dã, triệu hồi sức mạnh của rừng già. Phù thủy có thể gọi thú rừng làm đồng minh chiến đấu.</p>
-
+                <p class="faction-desc">Hòa mình vào thiên nhiên hoang dã, triệu hồi sức mạnh của rừng già. Phù thủy có thể gọi thú rừng làm đồng minh chiến đấu bất ngờ.</p>
                 <div class="faction-ability">
-                    <div class="faction-ability-title">⚡ Kỹ năng đặc biệt: Triệu Hồi Thú Rừng</div>
-                    <div class="faction-ability-desc">Phù Thủy đứng trên ô rừng → triệu hồi thú ngẫu nhiên: 🐘 Voi (10%), 🐗 Lợn Rừng (20%), 🐺 Sói (35%), 🦌 Nai (35%)</div>
+                    <span>⚡ Triệu Hồi Thú Rừng:</span> Phù Thủy + Rừng → 🐘🐗🐺🦌 ngẫu nhiên
                 </div>
-
                 <div class="pros-cons">
                     <div class="pros">
                         <div class="pros-title">✅ Ưu điểm</div>
@@ -246,19 +272,13 @@
                         <div class="cons-text">Unit yếu hơn, phụ thuộc mật độ rừng trên bản đồ</div>
                     </div>
                 </div>
-
-                <div class="units-section">
-                    <div class="units-title">🗡️ Đội hình:</div>
-                    <div class="units-list">
-                        <span class="unit-tag">🏹 Thợ săn</span>
-                        <span class="unit-tag">🧙 Phù Thủy</span>
-                        <span class="unit-tag">🏹 Cung thủ</span>
-                        <span class="unit-tag">🌿 Druid</span>
-                        <span class="unit-tag">🌳 Cây khổng lồ</span>
-                        <span class="unit-tag">👨‍🌾 Nông dân</span>
-                    </div>
+                <div class="units-list">
+                    <span class="unit-tag">🏹 Thợ săn</span>
+                    <span class="unit-tag">🧙 Phù Thủy</span>
+                    <span class="unit-tag">🎯 Cung thủ</span>
+                    <span class="unit-tag">🌿 Druid</span>
+                    <span class="unit-tag">🌲 Cây khổng lồ</span>
                 </div>
-
                 <div class="selected-indicator">✓ Đã chọn bộ tộc này</div>
             </div>
         </div>
@@ -266,7 +286,7 @@
         <button class="confirm-btn" id="confirmBtn" onclick="confirmFaction()">
             Bắt đầu chiến đấu →
         </button>
-        <span class="back-btn" onclick="window.location.href='menu.html'">← Quay lại Menu</span>
+        <a class="back-btn" href="menu.html">← Quay lại Menu</a>
     </div>
 
     <script>
@@ -285,7 +305,7 @@
         function confirmFaction() {
             if (!selectedFaction) return;
             localStorage.setItem('faction', selectedFaction);
-            window.location.href = 'index.html';
+            window.location.href = 'play.html';
         }
     </script>
 </body>
