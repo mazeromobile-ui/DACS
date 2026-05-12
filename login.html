@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turn2Havion - Đăng nhập</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            background: #0a1628;
+            overflow: hidden;
+        }
+
+        .bg {
+            position: fixed; inset: 0; z-index: 0;
+            background: linear-gradient(135deg, #0a1628, #0d2137, #0a1f2e);
+            background-size: 400% 400%;
+            animation: bgShift 8s ease infinite;
+        }
+        @keyframes bgShift {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .orb {
+            position: fixed; border-radius: 50%;
+            filter: blur(80px); opacity: 0.15;
+            animation: float 6s ease-in-out infinite;
+            z-index: 0;
+        }
+        .orb1 { width: 400px; height: 400px; background: #0984e3; top: -100px; left: -100px; }
+        .orb2 { width: 300px; height: 300px; background: #00cec9; bottom: -80px; right: -80px; animation-delay: 2s; }
+        .orb3 { width: 250px; height: 250px; background: #74b9ff; top: 50%; right: 20%; animation-delay: 4s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50%       { transform: translateY(-30px); }
+        }
+
+        .container {
+            position: relative; z-index: 1;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 44px;
+            border-radius: 20px;
+            width: 400px;
+            box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .logo { text-align: center; margin-bottom: 8px; }
+        .logo-icon { font-size: 48px; }
+        .logo-text {
+            font-size: 26px; font-weight: bold;
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-top: 4px;
+        }
+        .subtitle {
+            color: #b2bec3; text-align: center;
+            font-size: 13px; margin-bottom: 28px;
+        }
+
+        .tabs {
+            display: flex;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 24px;
+            gap: 4px;
+        }
+        .tab {
+            flex: 1; padding: 10px;
+            text-align: center; cursor: pointer;
+            color: #b2bec3; background: transparent;
+            border: none; font-size: 14px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .tab.active {
+            background: linear-gradient(135deg, #0984e3, #74b9ff);
+            color: #ffffff; font-weight: bold;
+            box-shadow: 0 4px 15px rgba(9,132,227,0.4);
+        }
+
+        .form { display: none; }
+        .form.active { display: block; }
+
+        .form-group { margin-bottom: 16px; }
+
+        label {
+            display: block; color: #b2bec3;
+            margin-bottom: 6px; font-size: 13px;
+        }
+
+        input {
+            width: 100%; padding: 11px 16px;
+            background: rgba(255,255,255,0.06);
+            border: 1.5px solid rgba(255,255,255,0.1);
+            border-radius: 10px; color: #ffffff;
+            font-size: 14px; outline: none;
+            transition: all 0.2s;
+        }
+        input:focus {
+            border-color: #74b9ff;
+            background: rgba(116,185,255,0.08);
+            box-shadow: 0 0 0 3px rgba(9,132,227,0.2);
+        }
+        input::placeholder { color: #636e72; }
+
+        .btn {
+            width: 100%; padding: 13px;
+            background: linear-gradient(135deg, #0984e3, #74b9ff);
+            color: #ffffff; border: none;
+            border-radius: 10px; font-size: 15px;
+            font-weight: bold; cursor: pointer;
+            margin-top: 8px; transition: all 0.2s;
+            box-shadow: 0 4px 20px rgba(9,132,227,0.4);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(9,132,227,0.5);
+        }
+        .btn:active { transform: translateY(0); }
+
+        .message {
+            margin-top: 16px; padding: 12px;
+            border-radius: 10px; text-align: center;
+            font-size: 13px; display: none;
+        }
+        .message.success {
+            background: rgba(0,184,148,0.15);
+            border: 1px solid rgba(0,184,148,0.3);
+            color: #00b894; display: block;
+        }
+        .message.error {
+            background: rgba(214,48,49,0.15);
+            border: 1px solid rgba(214,48,49,0.3);
+            color: #d63031; display: block;
+        }
+
+        .back-link {
+            display: block; text-align: center;
+            margin-top: 20px; color: #636e72;
+            font-size: 13px; text-decoration: none;
+            transition: color 0.2s;
+        }
+        .back-link:hover { color: #74b9ff; }
+    </style>
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+
+    <div class="container">
+        <div class="logo">
+            <div class="logo-icon">⚔️</div>
+            <div class="logo-text">Turn2Havion</div>
+        </div>
+        <p class="subtitle">Game chiến thuật theo lượt</p>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('login')">Đăng nhập</button>
+            <button class="tab" onclick="switchTab('register')">Đăng ký</button>
+        </div>
+
+        <div id="loginForm" class="form active">
+            <div class="form-group">
+                <label>Tên đăng nhập</label>
+                <input type="text" id="loginUsername" placeholder="Nhập username...">
+            </div>
+            <div class="form-group">
+                <label>Mật khẩu</label>
+                <input type="password" id="loginPassword" placeholder="Nhập mật khẩu...">
+            </div>
+            <button class="btn" onclick="login()">🚀 Đăng nhập</button>
+            <div id="loginMessage" class="message"></div>
+        </div>
+
+        <div id="registerForm" class="form">
+            <div class="form-group">
+                <label>Tên đăng nhập</label>
+                <input type="text" id="regUsername" placeholder="Nhập username...">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="regEmail" placeholder="Nhập email...">
+            </div>
+            <div class="form-group">
+                <label>Mật khẩu</label>
+                <input type="password" id="regPassword" placeholder="Nhập mật khẩu...">
+            </div>
+            <button class="btn" onclick="register()">✨ Đăng ký</button>
+            <div id="registerMessage" class="message"></div>
+        </div>
+
+        <a href="index.html" class="back-link">← Quay lại trang chủ</a>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.form').forEach(f => f.classList.remove('active'));
+            if (tab === 'login') {
+                document.querySelectorAll('.tab')[0].classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelectorAll('.tab')[1].classList.add('active');
+                document.getElementById('registerForm').classList.add('active');
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const msg = document.getElementById('loginMessage');
+            if (!username || !password) {
+                msg.className = 'message error';
+                msg.textContent = 'Vui lòng điền đầy đủ thông tin!';
+                return;
+            }
+            try {
+                const res = await fetch('http://localhost:3000/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    msg.className = 'message success';
+                    msg.textContent = `Chào mừng ${data.player.username}! Đang vào game...`;
+                    localStorage.setItem('player', JSON.stringify(data.player));
+                    setTimeout(() => window.location.href = 'index.html', 1500);
+                } else {
+                    msg.className = 'message error';
+                    msg.textContent = data.message;
+                }
+            } catch (err) {
+                msg.className = 'message error';
+                msg.textContent = 'Không thể kết nối server!';
+            }
+        }
+
+        async function register() {
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const msg = document.getElementById('registerMessage');
+            if (!username || !email || !password) {
+                msg.className = 'message error';
+                msg.textContent = 'Vui lòng điền đầy đủ thông tin!';
+                return;
+            }
+            try {
+                const res = await fetch('http://localhost:3000/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    msg.className = 'message success';
+                    msg.textContent = 'Đăng ký thành công! Hãy đăng nhập.';
+                    setTimeout(() => switchTab('login'), 1500);
+                } else {
+                    msg.className = 'message error';
+                    msg.textContent = data.message;
+                }
+            } catch (err) {
+                msg.className = 'message error';
+                msg.textContent = 'Không thể kết nối server!';
+            }
+        }
+    </script>
+</body>
+</html>

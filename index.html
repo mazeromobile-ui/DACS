@@ -1,13 +1,676 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Polytopia Game</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Turn2Havion - Game Chiến Thuật</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #0a1628;
+            font-family: Arial, sans-serif;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* HEX BACKGROUND */
+        #hexCanvas {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0; opacity: 0.12;
+        }
+
+        .bg {
+            position: fixed; inset: 0; z-index: 0;
+            background: linear-gradient(135deg, #0a1628, #0d2137, #0a1f2e);
+        }
+
+        .orb {
+            position: fixed; border-radius: 50%;
+            filter: blur(100px); opacity: 0.1;
+            animation: float 8s ease-in-out infinite; z-index: 0;
+        }
+        .orb1 { width: 500px; height: 500px; background: #0984e3; top: -150px; left: -150px; }
+        .orb2 { width: 400px; height: 400px; background: #00cec9; bottom: -100px; right: -100px; animation-delay: 3s; }
+        .orb3 { width: 300px; height: 300px; background: #fdcb6e; top: 40%; left: 40%; animation-delay: 6s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-40px); }
+        }
+
+        .content { position: relative; z-index: 1; }
+
+        /* NAVBAR */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 18px 48px;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(116,185,255,0.08);
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .nav-logo {
+            font-size: 20px; font-weight: bold;
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-btns { display: flex; gap: 12px; align-items: center; }
+
+        .btn-outline {
+            padding: 8px 20px;
+            border: 1.5px solid rgba(116,185,255,0.4);
+            border-radius: 8px; color: #74b9ff;
+            background: transparent; font-size: 14px;
+            cursor: pointer; transition: all 0.2s;
+            text-decoration: none;
+        }
+        .btn-outline:hover {
+            background: rgba(116,185,255,0.1);
+            border-color: #74b9ff;
+        }
+
+        .btn-primary {
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #0984e3, #74b9ff);
+            border: none; border-radius: 8px;
+            color: #ffffff; font-size: 14px; font-weight: bold;
+            cursor: pointer; transition: all 0.2s;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(9,132,227,0.3);
+        }
+        .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+
+        .btn-admin {
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #d63031, #e17055);
+            border: none; border-radius: 8px;
+            color: #ffffff; font-size: 14px; font-weight: bold;
+            cursor: pointer; transition: all 0.2s;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(214,48,49,0.3);
+            animation: adminPulse 2s infinite;
+        }
+        .btn-admin:hover { transform: translateY(-2px); }
+        @keyframes adminPulse {
+            0%,100% { box-shadow: 0 4px 15px rgba(214,48,49,0.3); }
+            50%      { box-shadow: 0 4px 25px rgba(214,48,49,0.6); }
+        }
+
+        /* HERO */
+        .hero {
+            min-height: 90vh;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            text-align: center; padding: 60px 24px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(9,132,227,0.15);
+            border: 1px solid rgba(116,185,255,0.3);
+            border-radius: 20px; padding: 6px 18px;
+            font-size: 13px; color: #74b9ff;
+            margin-bottom: 24px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .hero h1 {
+            font-size: clamp(42px, 8vw, 88px);
+            font-weight: bold;
+            background: linear-gradient(135deg, #ffffff 0%, #74b9ff 50%, #0984e3 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1; margin-bottom: 20px;
+            animation: fadeInDown 0.7s ease;
+        }
+
+        .hero-sub {
+            font-size: clamp(15px, 2.5vw, 20px);
+            color: #b2bec3; max-width: 560px;
+            line-height: 1.6; margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .hero-btns {
+            display: flex; gap: 16px;
+            flex-wrap: wrap; justify-content: center;
+            animation: fadeInUp 0.9s ease;
+        }
+
+        .btn-hero-primary {
+            padding: 16px 40px;
+            background: linear-gradient(135deg, #0984e3, #74b9ff);
+            border: none; border-radius: 12px;
+            color: #ffffff; font-size: 16px; font-weight: bold;
+            cursor: pointer; transition: all 0.2s;
+            text-decoration: none;
+            box-shadow: 0 8px 32px rgba(9,132,227,0.4);
+        }
+        .btn-hero-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(9,132,227,0.5);
+        }
+
+        .btn-hero-secondary {
+            padding: 16px 40px;
+            background: rgba(255,255,255,0.06);
+            border: 1.5px solid rgba(116,185,255,0.2);
+            border-radius: 12px; color: #ffffff;
+            font-size: 16px; cursor: pointer;
+            transition: all 0.2s; text-decoration: none;
+        }
+        .btn-hero-secondary:hover {
+            background: rgba(116,185,255,0.1);
+            border-color: #74b9ff;
+            transform: translateY(-3px);
+        }
+
+        .hero-stats {
+            display: flex; gap: 48px; margin-top: 64px;
+            flex-wrap: wrap; justify-content: center;
+            animation: fadeInUp 1s ease;
+        }
+        .hero-stat { text-align: center; }
+        .hero-stat-value { font-size: 32px; font-weight: bold; color: #74b9ff; }
+        .hero-stat-label { font-size: 13px; color: #636e72; margin-top: 4px; }
+
+        /* SECTIONS */
+        .section {
+            padding: 80px 48px;
+            max-width: 1200px; margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center; font-size: 32px; font-weight: bold;
+            background: linear-gradient(135deg, #ffffff, #74b9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+        .section-sub {
+            text-align: center; color: #b2bec3;
+            font-size: 15px; margin-bottom: 48px;
+        }
+
+        /* FEATURES */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(116,185,255,0.08);
+            border-radius: 16px; padding: 28px;
+            transition: all 0.3s;
+        }
+        .feature-card:hover {
+            background: rgba(9,132,227,0.06);
+            border-color: rgba(116,185,255,0.25);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 32px rgba(9,132,227,0.1);
+        }
+        .feature-icon { font-size: 36px; margin-bottom: 16px; }
+        .feature-title { font-size: 16px; font-weight: bold; margin-bottom: 8px; color: #74b9ff; }
+        .feature-desc { font-size: 13px; color: #b2bec3; line-height: 1.6; }
+
+        /* FACTIONS */
+        .factions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .faction-card {
+            border-radius: 16px; padding: 32px;
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: all 0.3s; position: relative; overflow: hidden;
+        }
+        .faction-royal {
+            background: linear-gradient(135deg, rgba(214,48,49,0.08), rgba(13,33,55,0.9));
+            border-color: rgba(214,48,49,0.2);
+        }
+        .faction-royal:hover { border-color: #d63031; box-shadow: 0 16px 48px rgba(214,48,49,0.15); transform: translateY(-4px); }
+        .faction-nature {
+            background: linear-gradient(135deg, rgba(0,184,148,0.08), rgba(13,33,55,0.9));
+            border-color: rgba(0,184,148,0.2);
+        }
+        .faction-nature:hover { border-color: #00b894; box-shadow: 0 16px 48px rgba(0,184,148,0.15); transform: translateY(-4px); }
+
+        .faction-icon { font-size: 48px; margin-bottom: 12px; }
+        .faction-name { font-size: 22px; font-weight: bold; margin-bottom: 8px; }
+        .faction-royal .faction-name { color: #e17055; }
+        .faction-nature .faction-name { color: #00b894; }
+        .faction-desc { font-size: 13px; color: #b2bec3; line-height: 1.6; margin-bottom: 16px; }
+        .faction-ability {
+            background: rgba(0,0,0,0.3); border-radius: 10px;
+            padding: 12px; font-size: 12px; color: #b2bec3;
+            line-height: 1.5; margin-bottom: 16px;
+            border-left: 3px solid;
+        }
+        .faction-royal .faction-ability { border-color: #e17055; }
+        .faction-nature .faction-ability { border-color: #00b894; }
+        .faction-ability span { font-weight: bold; }
+        .faction-royal .faction-ability span { color: #e17055; }
+        .faction-nature .faction-ability span { color: #00b894; }
+
+        .faction-units { display: flex; flex-wrap: wrap; gap: 6px; }
+        .faction-unit-tag {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px; padding: 4px 12px;
+            font-size: 11px; color: #dfe6e9;
+        }
+
+        /* RANKS */
+        .ranks-row {
+            display: flex; justify-content: center;
+            gap: 12px; flex-wrap: wrap;
+        }
+        .rank-item {
+            display: flex; flex-direction: column;
+            align-items: center; gap: 8px;
+            padding: 20px 14px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(116,185,255,0.08);
+            border-radius: 14px; width: 105px;
+            transition: all 0.2s;
+        }
+        .rank-item:hover {
+            transform: translateY(-4px);
+            background: rgba(9,132,227,0.06);
+            border-color: rgba(116,185,255,0.2);
+        }
+        .rank-icon { font-size: 32px; }
+        .rank-name { font-size: 13px; font-weight: bold; }
+        .rank-pts { font-size: 11px; color: #636e72; }
+
+        /* LEADERBOARD */
+        .lb-table {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(116,185,255,0.08);
+            border-radius: 16px; overflow: hidden;
+            max-width: 700px; margin: 0 auto;
+        }
+        .lb-header {
+            display: grid;
+            grid-template-columns: 60px 1fr 140px 80px 80px;
+            padding: 14px 20px;
+            background: rgba(9,132,227,0.1);
+            font-size: 12px; color: #74b9ff;
+            text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold;
+        }
+        .lb-row {
+            display: grid;
+            grid-template-columns: 60px 1fr 140px 80px 80px;
+            padding: 14px 20px;
+            border-top: 1px solid rgba(255,255,255,0.04);
+            font-size: 13px; align-items: center; transition: background 0.2s;
+        }
+        .lb-row:hover { background: rgba(9,132,227,0.05); }
+        .lb-rank { font-weight: bold; color: #636e72; }
+        .lb-rank.top1 { color: #fdcb6e; font-size: 18px; }
+        .lb-rank.top2 { color: #b2bec3; font-size: 16px; }
+        .lb-rank.top3 { color: #e17055; font-size: 15px; }
+        .lb-username { font-weight: bold; }
+        .lb-rank-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 3px 10px; border-radius: 20px;
+            font-size: 11px; font-weight: bold;
+            background: rgba(9,132,227,0.15); color: #74b9ff;
+        }
+        .lb-score { color: #74b9ff; font-weight: bold; }
+        .lb-wl { color: #636e72; font-size: 12px; }
+        .lb-empty { padding: 32px; text-align: center; color: #636e72; }
+
+        /* CTA */
+        .cta-section {
+            text-align: center; padding: 80px 48px;
+            background: linear-gradient(135deg, rgba(9,132,227,0.06), rgba(0,0,0,0));
+            border-top: 1px solid rgba(116,185,255,0.08);
+        }
+        .cta-section h2 {
+            font-size: 36px; margin-bottom: 12px;
+            background: linear-gradient(135deg, #ffffff, #74b9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .cta-section p { color: #b2bec3; font-size: 16px; margin-bottom: 32px; }
+
+        /* FOOTER */
+        footer {
+            text-align: center; padding: 24px;
+            border-top: 1px solid rgba(116,185,255,0.06);
+            color: #636e72; font-size: 13px;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(116,185,255,0.1), transparent);
+            margin: 0 48px;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
 </head>
 <body>
-    <canvas id="gameCanvas"></canvas>
-    <script src="game.js"></script>
+    <div class="bg"></div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <canvas id="hexCanvas"></canvas>
+
+    <div class="content">
+        <nav>
+            <div class="nav-logo">⚔️ Turn2Havion</div>
+            <div class="nav-btns" id="navBtns">
+                <a href="login.html" class="btn-outline">Đăng nhập</a>
+                <a href="login.html" class="btn-primary">Đăng ký</a>
+            </div>
+        </nav>
+
+        <!-- HERO -->
+        <div class="hero">
+            <div class="hero-badge">🎮 Game chiến thuật theo lượt</div>
+            <h1>Turn2Havion</h1>
+            <p class="hero-sub">Xây dựng đế chế, chinh phục bản đồ hex, và đánh bại đối thủ trong trận chiến chiến thuật đỉnh cao!</p>
+            <div class="hero-btns">
+                <a href="login.html" class="btn-hero-primary" id="playBtn">🚀 Chơi ngay</a>
+                <a href="#features" class="btn-hero-secondary">📖 Tìm hiểu thêm</a>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="hero-stat-value">🗺️ Hex</div>
+                    <div class="hero-stat-label">Bản đồ hex grid</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">2</div>
+                    <div class="hero-stat-label">Bộ tộc độc đáo</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">7</div>
+                    <div class="hero-stat-label">Cấp bậc rank</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">5+</div>
+                    <div class="hero-stat-label">Loại tài nguyên</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- FEATURES -->
+        <div class="section" id="features">
+            <div class="section-title">⚡ Tính năng nổi bật</div>
+            <div class="section-sub">Trải nghiệm gameplay chiến thuật phong phú với nhiều tính năng độc đáo</div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🗺️</div>
+                    <div class="feature-title">Bản đồ Hex Grid</div>
+                    <div class="feature-desc">Bản đồ hex ngẫu nhiên với 5 loại địa hình. Mỗi trận là một bản đồ mới hoàn toàn!</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌫️</div>
+                    <div class="feature-title">Fog of War</div>
+                    <div class="feature-desc">Màn sương chiến tranh bí ẩn - chỉ nhìn thấy những gì trong tầm nhìn của quân mình!</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <div class="feature-title">Hệ thống Tài nguyên</div>
+                    <div class="feature-desc">Thu thập 5 loại tài nguyên: Vàng, Gỗ, Đá, Lương thực, Cá để phát triển quân đội!</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌱</div>
+                    <div class="feature-title">Cây Tiến Hóa</div>
+                    <div class="feature-desc">Nâng cấp thành trì, mở khóa địa hình, tăng sức mạnh với hệ thống tiến hóa 5 nhánh!</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏰</div>
+                    <div class="feature-title">Thành Trì & Chinh Phục</div>
+                    <div class="feature-desc">Bảo vệ thành trì chính, chiếm các thành trì nhỏ để mở rộng lãnh thổ!</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌐</div>
+                    <div class="feature-title">Multiplayer Online</div>
+                    <div class="feature-desc">Đấu với người chơi thật theo thời gian thực! Matchmaking thông minh theo rank!</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- FACTIONS -->
+        <div class="section">
+            <div class="section-title">⚔️ Chọn Bộ Tộc</div>
+            <div class="section-sub">Mỗi bộ tộc có phong cách chiến đấu và kỹ năng đặc biệt riêng biệt</div>
+            <div class="factions-grid">
+                <div class="faction-card faction-royal">
+                    <div class="faction-icon">👑</div>
+                    <div class="faction-name">Tộc Hoàng Gia</div>
+                    <div class="faction-desc">Vương triều hùng mạnh với khả năng phòng thủ vượt trội và phản đòn kiên cố.</div>
+                    <div class="faction-ability">
+                        <span>⚡ Khiên Hoàng Gia:</span> Tiêu 3 lương thực → +5HP + phản đòn 3 lượt
+                    </div>
+                    <div class="faction-units">
+                        <span class="faction-unit-tag">⚔️ Lính bộ binh</span>
+                        <span class="faction-unit-tag">🐴 Kỵ binh</span>
+                        <span class="faction-unit-tag">🪖 Lính giáo</span>
+                        <span class="faction-unit-tag">👨‍🌾 Nông dân</span>
+                    </div>
+                </div>
+                <div class="faction-card faction-nature">
+                    <div class="faction-icon">🌿</div>
+                    <div class="faction-name">Tộc Thiên Nhiên</div>
+                    <div class="faction-desc">Hòa mình vào thiên nhiên hoang dã, triệu hồi sức mạnh của rừng già bí ẩn.</div>
+                    <div class="faction-ability">
+                        <span>⚡ Triệu Hồi Thú Rừng:</span> Phù Thủy + Rừng → 🐘🐗🐺🦌 ngẫu nhiên
+                    </div>
+                    <div class="faction-units">
+                        <span class="faction-unit-tag">🏹 Thợ săn</span>
+                        <span class="faction-unit-tag">🧙 Phù Thủy</span>
+                        <span class="faction-unit-tag">🎯 Cung thủ</span>
+                        <span class="faction-unit-tag">🌿 Druid</span>
+                        <span class="faction-unit-tag">🌲 Cây khổng lồ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- RANKS -->
+        <div class="section">
+            <div class="section-title">🏆 Hệ thống Rank</div>
+            <div class="section-sub">Leo rank từ Sắt lên Kim Cương - mỗi chiến thắng là một bước tiến!</div>
+            <div class="ranks-row">
+                <div class="rank-item">
+                    <div class="rank-icon">🪨</div>
+                    <div class="rank-name" style="color:#b2bec3">Sắt</div>
+                    <div class="rank-pts">0 điểm</div>
+                </div>
+                <div class="rank-item">
+                    <div class="rank-icon">🟤</div>
+                    <div class="rank-name" style="color:#e17055">Đồng</div>
+                    <div class="rank-pts">100 điểm</div>
+                </div>
+                <div class="rank-item">
+                    <div class="rank-icon">⚪</div>
+                    <div class="rank-name" style="color:#dfe6e9">Bạc</div>
+                    <div class="rank-pts">200 điểm</div>
+                </div>
+                <div class="rank-item">
+                    <div class="rank-icon">🟡</div>
+                    <div class="rank-name" style="color:#fdcb6e">Vàng</div>
+                    <div class="rank-pts">300 điểm</div>
+                </div>
+                <div class="rank-item">
+                    <div class="rank-icon">💠</div>
+                    <div class="rank-name" style="color:#74b9ff">Bạch Kim</div>
+                    <div class="rank-pts">400 điểm</div>
+                </div>
+                <div class="rank-item">
+                    <div class="rank-icon">💚</div>
+                    <div class="rank-name" style="color:#00b894">Lục Bảo</div>
+                    <div class="rank-pts">500 điểm</div>
+                </div>
+                <div class="rank-item">
+                    <div class="rank-icon">💎</div>
+                    <div class="rank-name" style="color:#a29bfe">Kim Cương</div>
+                    <div class="rank-pts">600 điểm</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- LEADERBOARD -->
+        <div class="section">
+            <div class="section-title">📊 Bảng Xếp Hạng</div>
+            <div class="section-sub">Top người chơi xuất sắc nhất Turn2Havion</div>
+            <div class="lb-table">
+                <div class="lb-header">
+                    <div>#</div>
+                    <div>Người chơi</div>
+                    <div>Rank</div>
+                    <div>Điểm</div>
+                    <div>W/L</div>
+                </div>
+                <div id="lbBody">
+                    <div class="lb-empty">⏳ Đang tải...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="cta-section">
+            <h2>Sẵn sàng chiến đấu? ⚔️</h2>
+            <p>Tham gia Turn2Havion ngay hôm nay và chứng minh bạn là chiến lược gia xuất sắc nhất!</p>
+            <a href="login.html" class="btn-hero-primary" id="ctaBtn">🚀 Bắt đầu ngay</a>
+        </div>
+
+        <footer>
+            <p>⚔️ Turn2Havion © 2026 - Game chiến thuật hex grid</p>
+        </footer>
+    </div>
+
+    <script>
+        // HEX BACKGROUND
+        const canvas = document.getElementById('hexCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const HEX_SIZE = 36;
+        const hexW = Math.sqrt(3) * HEX_SIZE;
+        const hexH = 2 * HEX_SIZE;
+        let time = 0;
+        const COLORS = ['#0984e3','#74b9ff','#00cec9','#00b894','#fdcb6e','#e17055'];
+
+        function drawHex(x, y, color, alpha) {
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+                const angle = (Math.PI/3)*i - Math.PI/6;
+                const px = x + HEX_SIZE * Math.cos(angle);
+                const py = y + HEX_SIZE * Math.sin(angle);
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+        }
+
+        function animateHexBg() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            time += 0.004;
+            const cols = Math.ceil(canvas.width / hexW) + 2;
+            const rows = Math.ceil(canvas.height / (hexH * 0.75)) + 2;
+            for (let row = -1; row < rows; row++) {
+                for (let col = -1; col < cols; col++) {
+                    const offset = (row % 2 === 1) ? hexW/2 : 0;
+                    const x = col * hexW + offset;
+                    const y = row * hexH * 0.75;
+                    const wave = Math.sin(time + col*0.3 + row*0.2) * 0.5 + 0.5;
+                    const colorIdx = Math.abs(Math.floor((col + row) % COLORS.length));
+                    drawHex(x, y, COLORS[colorIdx], wave * 0.25 + 0.05);
+                }
+            }
+            requestAnimationFrame(animateHexBg);
+        }
+        animateHexBg();
+
+        // CHECK LOGIN
+        const player = JSON.parse(localStorage.getItem('player'));
+        if (player) {
+            document.getElementById('navBtns').innerHTML = `
+                <span style="color:#b2bec3;font-size:14px">Xin chào, <strong style="color:#74b9ff">${player.username}</strong></span>
+                ${player.role === 'admin' ? `<a href="admin.html" class="btn-admin">👑 Admin</a>` : ''}
+                <a href="profile.html" class="btn-outline">👤 Profile</a>
+                <a href="menu.html" class="btn-primary">🎮 Vào game</a>
+                <button onclick="logout()" class="btn-outline">Đăng xuất</button>
+            `;
+            document.getElementById('playBtn').textContent = '🎮 Tiếp tục chơi';
+            document.getElementById('playBtn').href = 'menu.html';
+            document.getElementById('ctaBtn').textContent = '🎮 Tiếp tục chơi';
+            document.getElementById('ctaBtn').href = 'menu.html';
+        }
+
+        function logout() {
+            localStorage.removeItem('player');
+            window.location.reload();
+        }
+
+        // LEADERBOARD
+        async function loadLeaderboard() {
+            try {
+                const res = await fetch('http://localhost:3000/api/leaderboard');
+                const data = await res.json();
+                const RANK_ICONS = {
+                    'Sắt':'🪨','Đồng':'🟤','Bạc':'⚪',
+                    'Vàng':'🟡','Bạch Kim':'💠','Lục Bảo':'💚','Kim Cương':'💎'
+                };
+                if (data.length === 0) {
+                    document.getElementById('lbBody').innerHTML = '<div class="lb-empty">Chưa có dữ liệu xếp hạng</div>';
+                    return;
+                }
+                const rankEmojis = ['🥇','🥈','🥉','4️⃣','5️⃣'];
+                const rankClasses = ['top1','top2','top3','',''];
+                document.getElementById('lbBody').innerHTML = data.slice(0,5).map((p,i) => `
+                    <div class="lb-row">
+                        <div class="lb-rank ${rankClasses[i]}">${rankEmojis[i]||i+1}</div>
+                        <div class="lb-username">${p.username}</div>
+                        <div><span class="lb-rank-badge">${RANK_ICONS[p.rank_name]||'🪨'} ${p.rank_name||'Sắt'}</span></div>
+                        <div class="lb-score">${p.score||0}</div>
+                        <div class="lb-wl" style="color:#00b894">${p.wins||0}W <span style="color:#d63031">${p.losses||0}L</span></div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                document.getElementById('lbBody').innerHTML = '<div class="lb-empty">Không thể tải dữ liệu</div>';
+            }
+        }
+        loadLeaderboard();
+    </script>
 </body>
 </html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turn2Havion - Bảng Xếp Hạng</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #0a1628;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: #ffffff;
+        }
+
+        .bg {
+            position: fixed; inset: 0; z-index: 0;
+            background: linear-gradient(135deg, #0a1628, #0d2137, #0a1f2e);
+            background-size: 400% 400%;
+            animation: bgShift 8s ease infinite;
+        }
+        @keyframes bgShift {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .orb {
+            position: fixed; border-radius: 50%;
+            filter: blur(80px); opacity: 0.12;
+            animation: float 6s ease-in-out infinite; z-index: 0;
+        }
+        .orb1 { width: 400px; height: 400px; background: #0984e3; top: -100px; left: -100px; }
+        .orb2 { width: 300px; height: 300px; background: #00cec9; bottom: -80px; right: -80px; animation-delay: 2s; }
+        .orb3 { width: 200px; height: 200px; background: #fdcb6e; top: 40%; left: 20%; animation-delay: 4s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-30px); }
+        }
+
+        .back-home-btn {
+            position: fixed; top: 16px; left: 16px;
+            background: rgba(255,255,255,0.08);
+            border: 1.5px solid rgba(255,255,255,0.15);
+            color: #ffffff; padding: 9px 18px;
+            border-radius: 10px; font-size: 13px;
+            text-decoration: none; z-index: 100;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(8px);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .back-home-btn:hover {
+            background: rgba(116,185,255,0.2);
+            border-color: #74b9ff; color: #74b9ff;
+            transform: translateX(-3px);
+            box-shadow: 0 4px 20px rgba(9,132,227,0.3);
+        }
+
+        .container {
+            position: relative; z-index: 1;
+            max-width: 800px; margin: 0 auto;
+            padding: 80px 24px 40px;
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-title {
+            text-align: center; margin-bottom: 8px;
+            font-size: 32px; font-weight: bold;
+            background: linear-gradient(135deg, #ffffff, #74b9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .page-sub {
+            text-align: center; color: #b2bec3;
+            font-size: 14px; margin-bottom: 40px;
+        }
+
+        /* TOP 3 */
+        .top3 {
+            display: flex; justify-content: center;
+            align-items: flex-end; gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .top-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(116,185,255,0.1);
+            border-radius: 16px; padding: 20px 16px;
+            text-align: center; transition: all 0.3s;
+            cursor: pointer; text-decoration: none; color: #ffffff;
+        }
+        .top-card:hover { transform: translateY(-4px); }
+
+        .top1-card {
+            width: 180px;
+            border-color: rgba(253,203,110,0.4);
+            background: linear-gradient(135deg, rgba(253,203,110,0.08), rgba(13,33,55,0.9));
+            box-shadow: 0 8px 32px rgba(253,203,110,0.15);
+        }
+        .top2-card {
+            width: 150px;
+            border-color: rgba(178,190,195,0.3);
+            background: linear-gradient(135deg, rgba(178,190,195,0.06), rgba(13,33,55,0.9));
+        }
+        .top3-card {
+            width: 150px;
+            border-color: rgba(225,112,85,0.3);
+            background: linear-gradient(135deg, rgba(225,112,85,0.06), rgba(13,33,55,0.9));
+        }
+
+        .top-medal { font-size: 36px; margin-bottom: 8px; }
+        .top-avatar {
+            width: 56px; height: 56px; border-radius: 50%;
+            margin: 0 auto 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+        }
+        .top1-card .top-avatar { background: linear-gradient(135deg, #fdcb6e, #e17055); width: 68px; height: 68px; }
+        .top2-card .top-avatar { background: linear-gradient(135deg, #b2bec3, #636e72); }
+        .top3-card .top-avatar { background: linear-gradient(135deg, #e17055, #d63031); }
+
+        .top-username { font-size: 14px; font-weight: bold; margin-bottom: 4px; }
+        .top-rank-badge {
+            display: inline-block; padding: 2px 10px;
+            border-radius: 20px; font-size: 11px;
+            margin-bottom: 8px;
+        }
+        .top1-card .top-rank-badge { background: rgba(253,203,110,0.2); color: #fdcb6e; }
+        .top2-card .top-rank-badge { background: rgba(178,190,195,0.2); color: #dfe6e9; }
+        .top3-card .top-rank-badge { background: rgba(225,112,85,0.2); color: #e17055; }
+
+        .top-score { font-size: 22px; font-weight: bold; }
+        .top1-card .top-score { color: #fdcb6e; font-size: 26px; }
+        .top2-card .top-score { color: #dfe6e9; }
+        .top3-card .top-score { color: #e17055; }
+        .top-wl { font-size: 11px; color: #636e72; margin-top: 4px; }
+
+        /* TABLE */
+        .lb-table {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(116,185,255,0.08);
+            border-radius: 16px; overflow: hidden;
+        }
+
+        .lb-header {
+            display: grid;
+            grid-template-columns: 60px 1fr 140px 80px 100px;
+            padding: 14px 20px;
+            background: rgba(9,132,227,0.1);
+            font-size: 12px; color: #74b9ff;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            font-weight: bold;
+        }
+
+        .lb-row {
+            display: grid;
+            grid-template-columns: 60px 1fr 140px 80px 100px;
+            padding: 14px 20px;
+            border-top: 1px solid rgba(255,255,255,0.04);
+            font-size: 13px; align-items: center;
+            transition: background 0.2s;
+        }
+        .lb-row:hover { background: rgba(9,132,227,0.05); }
+
+        .lb-pos { font-weight: bold; color: #636e72; font-size: 14px; }
+        .lb-username { font-weight: bold; }
+        .lb-rank-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 3px 10px; border-radius: 20px;
+            font-size: 11px; font-weight: bold;
+        }
+        .rank-iron     { background: rgba(99,110,114,0.3);  color: #b2bec3; }
+        .rank-bronze   { background: rgba(174,90,65,0.3);   color: #e17055; }
+        .rank-silver   { background: rgba(178,190,195,0.3); color: #dfe6e9; }
+        .rank-gold     { background: rgba(253,203,110,0.3); color: #fdcb6e; }
+        .rank-platinum { background: rgba(116,185,255,0.3); color: #74b9ff; }
+        .rank-emerald  { background: rgba(0,184,148,0.3);   color: #00b894; }
+        .rank-diamond  { background: rgba(162,155,254,0.3); color: #a29bfe; }
+
+        .lb-score { color: #74b9ff; font-weight: bold; }
+        .lb-wl { font-size: 12px; }
+
+        .lb-empty { padding: 48px; text-align: center; color: #636e72; font-size: 14px; }
+        .loading { padding: 48px; text-align: center; color: #b2bec3; }
+    </style>
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+
+    <a href="index.html" class="back-home-btn">
+        <span>←</span> Trang chủ
+    </a>
+
+    <div class="container">
+        <div class="page-title">🏆 Bảng Xếp Hạng</div>
+        <div class="page-sub">Top người chơi xuất sắc nhất Turn2Havion</div>
+
+        <div class="top3" id="top3">
+            <div class="loading">⏳ Đang tải...</div>
+        </div>
+
+        <div class="lb-table">
+            <div class="lb-header">
+                <div>#</div>
+                <div>Người chơi</div>
+                <div>Rank</div>
+                <div>Điểm</div>
+                <div>Thắng / Thua</div>
+            </div>
+            <div id="lbBody">
+                <div class="loading">⏳ Đang tải...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const RANK_ICONS = {
+            'Sắt':'🪨','Đồng':'🟤','Bạc':'⚪',
+            'Vàng':'🟡','Bạch Kim':'💠','Lục Bảo':'💚','Kim Cương':'💎'
+        };
+        const RANK_CLASSES = {
+            'Sắt':'rank-iron','Đồng':'rank-bronze','Bạc':'rank-silver',
+            'Vàng':'rank-gold','Bạch Kim':'rank-platinum',
+            'Lục Bảo':'rank-emerald','Kim Cương':'rank-diamond'
+        };
+
+        async function loadLeaderboard() {
+            try {
+                const res = await fetch('http://localhost:3000/api/leaderboard');
+                const data = await res.json();
+
+                if (data.length === 0) {
+                    document.getElementById('top3').innerHTML = '';
+                    document.getElementById('lbBody').innerHTML = '<div class="lb-empty">🎮 Chưa có dữ liệu xếp hạng!</div>';
+                    return;
+                }
+
+                // TOP 3
+                const top3Data = data.slice(0, 3);
+                const medals = ['🥇','🥈','🥉'];
+                const cardClasses = ['top1-card','top2-card','top3-card'];
+                const orders = [1, 0, 2]; // vị trí hiển thị: 2nd, 1st, 3rd
+
+                const top3HTML = [orders[1], orders[0], orders[2]].map(idx => {
+                    const p = top3Data[idx];
+                    if (!p) return '';
+                    const rankIcon = RANK_ICONS[p.rank_name] || '🪨';
+                    return `
+                        <div class="top-card ${cardClasses[idx]}" style="${idx===0?'order:2':''}">
+                            <div class="top-medal">${medals[idx]}</div>
+                            <div class="top-avatar">⚔️</div>
+                            <div class="top-username">${p.username}</div>
+                            <div class="top-rank-badge">${rankIcon} ${p.rank_name||'Sắt'}</div>
+                            <div class="top-score">${p.score||0}</div>
+                            <div class="top-wl">${p.wins||0}W • ${p.losses||0}L</div>
+                        </div>
+                    `;
+                });
+
+                // Sắp xếp đúng thứ tự: 2nd - 1st - 3rd
+                const orderedTop3 = [];
+                if (top3Data[1]) orderedTop3.push(top3HTML[1]);
+                if (top3Data[0]) orderedTop3.push(top3HTML[0]);
+                if (top3Data[2]) orderedTop3.push(top3HTML[2]);
+                document.getElementById('top3').innerHTML = orderedTop3.join('');
+
+                // FULL TABLE (từ hạng 4 trở đi)
+                const rest = data.slice(3);
+                if (rest.length === 0) {
+                    document.getElementById('lbBody').innerHTML = '<div class="lb-empty">Chỉ có top 3 người chơi!</div>';
+                    return;
+                }
+
+                document.getElementById('lbBody').innerHTML = rest.map((p, i) => {
+                    const rankIcon = RANK_ICONS[p.rank_name] || '🪨';
+                    const rankClass = RANK_CLASSES[p.rank_name] || 'rank-iron';
+                    return `
+                        <div class="lb-row">
+                            <div class="lb-pos">${i + 4}</div>
+                            <div class="lb-username">${p.username}</div>
+                            <div><span class="lb-rank-badge ${rankClass}">${rankIcon} ${p.rank_name||'Sắt'}</span></div>
+                            <div class="lb-score">${p.score||0}</div>
+                            <div class="lb-wl">
+                                <span style="color:#00b894">${p.wins||0}W</span>
+                                <span style="color:#636e72"> / </span>
+                                <span style="color:#d63031">${p.losses||0}L</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            } catch (err) {
+                document.getElementById('top3').innerHTML = '';
+                document.getElementById('lbBody').innerHTML = '<div class="lb-empty">❌ Không thể tải dữ liệu!</div>';
+            }
+        }
+
+        loadLeaderboard();
+    </script>
+</body>
+</html>
